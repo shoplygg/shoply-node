@@ -20,6 +20,7 @@ export type KeyShowResult = {
     createdAt: string;
     lastUsedAt: unknown;
     revokedAt: unknown;
+    version: string;
   };
   app: unknown;
   store: {
@@ -44,6 +45,7 @@ export type KeyDestroyResult = {
   createdAt: string;
   lastUsedAt: string;
   revokedAt: string;
+  version: string;
 };
 
 /** What get the store answers: `store.show`. */
@@ -1569,6 +1571,7 @@ export type RoutingShowResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1586,6 +1589,7 @@ export type RoutingShowResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: {
     id: string;
@@ -1595,6 +1599,7 @@ export type RoutingShowResult = {
     amount: unknown;
     action: string;
     provider: string;
+    version: string;
   }[];
   available: unknown[] | Record<string, unknown>;
   figures: {
@@ -1649,6 +1654,7 @@ export type RoutingUpdateResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1666,6 +1672,7 @@ export type RoutingUpdateResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: {
     id: string;
@@ -1675,6 +1682,7 @@ export type RoutingUpdateResult = {
     amount: unknown;
     action: string;
     provider: string;
+    version: string;
   }[];
   available: unknown[] | Record<string, unknown>;
   figures: {
@@ -1715,6 +1723,7 @@ export type RoutingAddProcessorResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1732,6 +1741,7 @@ export type RoutingAddProcessorResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: unknown[] | Record<string, unknown>;
   available: {
@@ -1785,6 +1795,7 @@ export type RoutingUpdateProcessorResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1802,6 +1813,7 @@ export type RoutingUpdateProcessorResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: unknown[] | Record<string, unknown>;
   available: unknown[] | Record<string, unknown>;
@@ -1837,6 +1849,7 @@ export type RoutingRemoveProcessorResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1854,6 +1867,7 @@ export type RoutingRemoveProcessorResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: unknown[] | Record<string, unknown>;
   available: {
@@ -1893,6 +1907,7 @@ export type RoutingResumeProcessorResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1910,6 +1925,7 @@ export type RoutingResumeProcessorResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: {
     id: string;
@@ -1919,6 +1935,7 @@ export type RoutingResumeProcessorResult = {
     amount: unknown;
     action: string;
     provider: string;
+    version: string;
   }[];
   available: unknown[] | Record<string, unknown>;
   figures: {
@@ -1959,6 +1976,7 @@ export type RoutingSortProcessorsResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -1976,6 +1994,7 @@ export type RoutingSortProcessorsResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: unknown[] | Record<string, unknown>;
   available: unknown[] | Record<string, unknown>;
@@ -2027,6 +2046,7 @@ export type RoutingAddRuleResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -2044,6 +2064,7 @@ export type RoutingAddRuleResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: Array<{
     id: string;
@@ -2053,6 +2074,7 @@ export type RoutingAddRuleResult = {
     amount: number;
     action: string;
     provider: string;
+    version: string;
   }>;
   available: unknown[] | Record<string, unknown>;
   figures: {
@@ -2103,6 +2125,7 @@ export type RoutingUpdateRuleResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -2120,6 +2143,7 @@ export type RoutingUpdateRuleResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: {
     id: string;
@@ -2129,6 +2153,7 @@ export type RoutingUpdateRuleResult = {
     amount: unknown;
     action: string;
     provider: string;
+    version: string;
   }[];
   available: unknown[] | Record<string, unknown>;
   figures: {
@@ -2163,6 +2188,7 @@ export type RoutingDeleteRuleResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -2180,6 +2206,7 @@ export type RoutingDeleteRuleResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: unknown[] | Record<string, unknown>;
   available: unknown[] | Record<string, unknown>;
@@ -2221,6 +2248,7 @@ export type RoutingSortRulesResult = {
     guardDeclines: number;
     guardWindow: number;
     disputeAlert: number;
+    version: string;
   };
   processors: {
     provider: string;
@@ -2238,6 +2266,7 @@ export type RoutingSortRulesResult = {
     approved: unknown;
     disputes: unknown;
     fee: unknown;
+    version: string;
   }[];
   rules: {
     id: string;
@@ -2247,6 +2276,7 @@ export type RoutingSortRulesResult = {
     amount: unknown;
     action: string;
     provider: string;
+    version: string;
   }[];
   available: unknown[] | Record<string, unknown>;
   figures: {
@@ -2281,6 +2311,7 @@ export type CustomMethodsListResult = {
   asksProof: boolean;
   requiresPicture: boolean;
   enabled: boolean;
+  version: string;
 }[];
 
 /** What create a custom payment method takes: `customMethods.create`. */
@@ -2315,6 +2346,7 @@ export type CustomMethodsCreateResult = {
   asksProof: boolean;
   requiresPicture: boolean;
   enabled: boolean;
+  version: string;
 };
 
 /** What update a custom payment method takes: `customMethods.update`. */
@@ -2349,6 +2381,7 @@ export type CustomMethodsUpdateResult = {
   asksProof: boolean;
   requiresPicture: boolean;
   enabled: boolean;
+  version: string;
 }[];
 
 /** What delete a custom payment method answers: `customMethods.delete`. */
@@ -2363,6 +2396,7 @@ export type CustomMethodsDeleteResult = {
   asksProof: boolean;
   requiresPicture: boolean;
   enabled: boolean;
+  version: string;
 }[];
 
 /** What switch a custom payment method on or off takes: `customMethods.setEnabled`. */
@@ -2383,6 +2417,7 @@ export type CustomMethodsSetEnabledResult = {
   asksProof: boolean;
   requiresPicture: boolean;
   enabled: boolean;
+  version: string;
 }[];
 
 /** What sort custom payment methods takes: `customMethods.sort`. */
@@ -2403,6 +2438,7 @@ export type CustomMethodsSortResult = {
   asksProof: boolean;
   requiresPicture: boolean;
   enabled: boolean;
+  version: string;
 }[];
 
 /** What upload a custom payment method's icon answers: `customMethods.uploadIcon`. */
@@ -3742,6 +3778,7 @@ export type SubscriptionsSettingsResult = {
   autoOn: boolean;
   cardChangeOn: boolean;
   chargeTries: number;
+  version: string;
 };
 
 /** What change subscription settings takes: `subscriptions.updateSettings`. */
@@ -3789,6 +3826,7 @@ export type SubscriptionsUpdateSettingsResult = {
   autoOn: boolean;
   cardChangeOn: boolean;
   chargeTries: number;
+  version: string;
 };
 
 /** What list subscription plans answers: `subscriptions.plans`. */
@@ -3802,6 +3840,7 @@ export type SubscriptionsPlansResult = {
   unit: string;
   running: number;
   automatic: number;
+  version: string;
 }[];
 
 /** What sell options as subscriptions takes: `subscriptions.savePlans`. */
@@ -3828,6 +3867,7 @@ export type SubscriptionsSavePlansResult = {
   unit: string;
   running: number;
   automatic: number;
+  version: string;
 }[];
 
 /** What sell an option once again answers: `subscriptions.removePlan`. */
@@ -5386,6 +5426,7 @@ export type BlogListResult = {
   path: string;
   description: string;
   imageUrl: unknown;
+  version: string;
   posts: {
     id: string;
     categoryId: string;
@@ -5418,6 +5459,7 @@ export type BlogCategoriesCreateResult = {
   path: string;
   description: string;
   imageUrl: unknown;
+  version: string;
   posts: unknown[] | Record<string, unknown>;
 };
 
@@ -5439,6 +5481,7 @@ export type BlogCategoriesUpdateResult = {
   path: string;
   description: string;
   imageUrl: unknown;
+  version: string;
 };
 
 /** What delete a blog category answers: `blogCategories.delete`. */
@@ -5498,6 +5541,7 @@ export type BlogPostsCreateResult = {
       text: string;
     }[];
   };
+  version: string;
 };
 
 /** What get a blog post answers: `blogPosts.show`. */
@@ -5526,6 +5570,7 @@ export type BlogPostsShowResult = {
       text: string;
     }[];
   };
+  version: string;
 };
 
 /** What update a blog post takes: `blogPosts.update`. */
@@ -5574,6 +5619,7 @@ export type BlogPostsUpdateResult = {
       text: string;
     }[];
   };
+  version: string;
 };
 
 /** What delete a blog post answers: `blogPosts.delete`. */
@@ -5634,6 +5680,7 @@ export type SeoShowResult = {
     measurementId: string;
     hasSecret: boolean;
   };
+  version: string;
 };
 
 /** What update search settings takes: `seo.update`. */
@@ -5662,6 +5709,7 @@ export type SeoUpdateResult = {
     measurementId: string;
     hasSecret: boolean;
   };
+  version: string;
 };
 
 /** What list redirects and broken links answers: `redirects.list`. */
@@ -5672,6 +5720,7 @@ export type RedirectsListResult = {
   hits: number;
   createdAt: string;
   live: boolean;
+  version: string;
 }[];
 
 /** What create a redirect takes: `redirects.create`. */
@@ -5690,6 +5739,7 @@ export type RedirectsCreateResult = {
   hits: number;
   createdAt: string;
   live: boolean;
+  version: string;
 }[];
 
 /** What update a redirect takes: `redirects.update`. */
@@ -5708,6 +5758,7 @@ export type RedirectsUpdateResult = {
   hits: number;
   createdAt: string;
   live: boolean;
+  version: string;
 }[];
 
 /** What delete a redirect answers: `redirects.delete`. */
@@ -5735,6 +5786,7 @@ export type SitemapShowResult = {
     listed: boolean;
     priority: string;
     changefreq: string;
+    version: string;
     entries: {
       ref: string;
       name: string;
@@ -5743,6 +5795,7 @@ export type SitemapShowResult = {
       on: boolean;
       priority: string;
       changefreq: string;
+      version: string;
     }[];
   }[];
 };
@@ -5770,6 +5823,7 @@ export type SitemapUpdateKindResult = {
     listed: boolean;
     priority: string;
     changefreq: string;
+    version: string;
     entries: {
       ref: string;
       name: string;
@@ -5778,6 +5832,7 @@ export type SitemapUpdateKindResult = {
       on: boolean;
       priority: string;
       changefreq: string;
+      version: string;
     }[];
   }[];
 };
@@ -5828,6 +5883,7 @@ export type CartRecoveryShowResult = {
   secondMinutes: number;
   secondSubject: string;
   secondPercent: number;
+  version: string;
 };
 
 /** What change Cart Recovery takes: `cartRecovery.update`. */
@@ -5869,6 +5925,7 @@ export type CartRecoveryUpdateResult = {
   secondMinutes: number;
   secondSubject: string;
   secondPercent: number;
+  version: string;
 };
 
 /** What list carts takes: `cartRecovery.carts`. */
@@ -5964,6 +6021,7 @@ export type WinBackShowResult = {
   secondSubject: string;
   secondPercent: number;
   audience: string;
+  version: string;
 };
 
 /** What change Win-Back takes: `winBack.update`. */
@@ -5999,6 +6057,7 @@ export type WinBackUpdateResult = {
   secondSubject: string;
   secondPercent: number;
   audience: string;
+  version: string;
 };
 
 /** What list Win-Back buyers takes: `winBack.buyers`. */
@@ -6733,6 +6792,7 @@ export type CustomerTagsListResult = {
   automatic: boolean;
   customers: number;
   coupons: number;
+  version: string;
 }[];
 
 /** What add a customer tag takes: `customerTags.create`. */
@@ -6753,6 +6813,7 @@ export type CustomerTagsCreateResult = {
   name: string;
   tone: string;
   automatic: boolean;
+  version: string;
 };
 
 /** What change VIP and Disputed Before takes: `customerTags.automatic`. */
@@ -6777,6 +6838,7 @@ export type CustomerTagsAutomaticResult = {
   automatic: boolean;
   customers: number;
   coupons: number;
+  version: string;
 }[];
 
 /** What change a customer tag takes: `customerTags.update`. */
@@ -6793,6 +6855,7 @@ export type CustomerTagsUpdateResult = {
   name: string;
   tone: string;
   automatic: boolean;
+  version: string;
 };
 
 /** What delete a customer tag answers: `customerTags.delete`. */
@@ -6843,6 +6906,7 @@ export type AffiliatesListResult = {
   paidAsCredit: number;
   joinedThemselves: boolean;
   dateCreated: string;
+  version: string;
 }[];
 
 /** What create an affiliate takes: `affiliates.create`. */
@@ -6883,6 +6947,7 @@ export type AffiliatesCreateResult = {
   paidAsCredit: number;
   joinedThemselves: boolean;
   dateCreated: string;
+  version: string;
 };
 
 /** What update an affiliate takes: `affiliates.update`. */
@@ -6921,6 +6986,7 @@ export type AffiliatesUpdateResult = {
   paidAsCredit: number;
   joinedThemselves: boolean;
   dateCreated: string;
+  version: string;
 };
 
 /** What delete an affiliate answers: `affiliates.delete`. */
@@ -6943,6 +7009,7 @@ export type AffiliatesDeleteResult = {
   paidAsCredit: number;
   joinedThemselves: boolean;
   dateCreated: string;
+  version: string;
 }[];
 
 /** What change an affiliate's balance takes: `affiliates.setBalance`. */
@@ -6975,6 +7042,7 @@ export type AffiliatesSetBalanceResult = {
   paidAsCredit: number;
   joinedThemselves: boolean;
   dateCreated: string;
+  version: string;
 };
 
 /** What get an affiliate's history answers: `affiliates.history`. */
@@ -7426,6 +7494,7 @@ export type TeamGetResult = {
     waiting: number;
     createdAt: string;
     updatedAt: string;
+    version: string;
   }[];
   invites: {
     id: string;
@@ -7527,6 +7596,7 @@ export type TeamsCreateResult = {
   waiting: number;
   createdAt: string;
   updatedAt: string;
+  version: string;
 };
 
 /** What update a team takes: `teams.update`. */
@@ -7548,6 +7618,7 @@ export type TeamsUpdateResult = {
   waiting: number;
   createdAt: string;
   updatedAt: string;
+  version: string;
 };
 
 /** What delete a team answers: `teams.delete`. */
@@ -7672,6 +7743,7 @@ export type ResellersOverviewResult = {
     lastOrderAt: string;
     joinedAt: string;
     removedAt: unknown;
+    version: string;
   }[];
 };
 
@@ -7779,7 +7851,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "237ccb40-c902-4c6b-8888-6f651d84fc59": {
+  "5553d50f-7e0b-405b-9a29-b30b84627a91": {
     label: string;
     color: string;
     kind: string;
@@ -7793,6 +7865,7 @@ export type ResellerTiersListResult = {
   discount: number;
   resellers: number;
   spent30: number;
+  version: string;
 }[];
 
 /** What create a tier takes: `resellerTiers.create`. */
@@ -7810,6 +7883,7 @@ export type ResellerTiersCreateResult = {
   discount: number;
   resellers: number;
   spent30: number;
+  version: string;
 };
 
 /** What update a tier takes: `resellerTiers.update`. */
@@ -7827,6 +7901,7 @@ export type ResellerTiersUpdateResult = {
   discount: number;
   resellers: number;
   spent30: number;
+  version: string;
 };
 
 /** What delete a tier answers: `resellerTiers.delete`. */
@@ -7844,6 +7919,7 @@ export type ResellerInvitesListResult = {
   endsAt: string;
   enabled: boolean;
   live: boolean;
+  version: string;
 }[];
 
 /** What create an invite link takes: `resellerInvites.create`. */
@@ -7876,6 +7952,7 @@ export type ResellerInvitesCreateResult = {
   endsAt: unknown;
   enabled: boolean;
   live: boolean;
+  version: string;
 };
 
 /** What update an invite link takes: `resellerInvites.update`. */
@@ -7908,6 +7985,7 @@ export type ResellerInvitesUpdateResult = {
   endsAt: string;
   enabled: boolean;
   live: boolean;
+  version: string;
 };
 
 /** What delete an invite link answers: `resellerInvites.delete`. */
@@ -7922,6 +8000,7 @@ export type ResellerAnnouncementsListResult = {
   createdAt: string;
   updatedAt: string;
   closes: number;
+  version: string;
 }[];
 
 /** What post an announcement takes: `resellerAnnouncements.create`. */
@@ -7947,6 +8026,7 @@ export type ResellerAnnouncementsCreateResult = {
   createdAt: string;
   updatedAt: string;
   closes: number;
+  version: string;
 };
 
 /** What update an announcement takes: `resellerAnnouncements.update`. */
@@ -7972,6 +8052,7 @@ export type ResellerAnnouncementsUpdateResult = {
   createdAt: string;
   updatedAt: string;
   closes: number;
+  version: string;
 };
 
 /** What delete an announcement answers: `resellerAnnouncements.delete`. */
@@ -8149,6 +8230,7 @@ export type ResellersListResult = {
   lastOrderAt: unknown;
   joinedAt: string;
   removedAt: unknown;
+  version: string;
 }[];
 
 /** What get a reseller answers: `resellers.get`. */
@@ -8169,6 +8251,7 @@ export type ResellersGetResult = {
   lastOrderAt: string;
   joinedAt: string;
   removedAt: unknown;
+  version: string;
   inviteName: unknown;
   team: {
     id: string;
@@ -8185,6 +8268,7 @@ export type ResellersGetResult = {
     verified: boolean;
     lastSeenAt: unknown;
     joinedAt: string;
+    version: string;
   }[];
   catalogue: Array<{
     id: string;
@@ -8226,6 +8310,7 @@ export type ResellersUpdateResult = {
   lastOrderAt: unknown;
   joinedAt: string;
   removedAt: unknown;
+  version: string;
   inviteName: unknown;
   team: {
     id: string;
@@ -8242,6 +8327,7 @@ export type ResellersUpdateResult = {
     verified: boolean;
     lastSeenAt: unknown;
     joinedAt: string;
+    version: string;
   }[];
   catalogue: Array<{
     id: string;
@@ -8288,6 +8374,7 @@ export type ResellersSetBalanceResult = {
   lastOrderAt: unknown;
   joinedAt: string;
   removedAt: unknown;
+  version: string;
   inviteName: unknown;
   team: {
     id: string;
@@ -8304,6 +8391,7 @@ export type ResellersSetBalanceResult = {
     verified: boolean;
     lastSeenAt: unknown;
     joinedAt: string;
+    version: string;
   }[];
   catalogue: Array<{
     id: string;
@@ -8341,6 +8429,7 @@ export type ResellersUpdateMemberResult = {
   lastOrderAt: unknown;
   joinedAt: string;
   removedAt: unknown;
+  version: string;
   inviteName: unknown;
   team: {
     id: string;
@@ -8357,6 +8446,7 @@ export type ResellersUpdateMemberResult = {
     verified: boolean;
     lastSeenAt: unknown;
     joinedAt: string;
+    version: string;
   }[];
   catalogue: Array<{
     id: string;
@@ -8388,6 +8478,7 @@ export type ResellersRemoveMemberResult = {
   lastOrderAt: string;
   joinedAt: string;
   removedAt: unknown;
+  version: string;
   inviteName: unknown;
   team: {
     id: string;
@@ -8404,6 +8495,7 @@ export type ResellersRemoveMemberResult = {
     verified: boolean;
     lastSeenAt: unknown;
     joinedAt: string;
+    version: string;
   }[];
   catalogue: Array<{
     id: string;
@@ -9323,6 +9415,7 @@ export type DisputesSettingsResult = {
   discordRoles: string;
   discordRolesBack: boolean;
   currency: string;
+  version: string;
 };
 
 /** What change dispute settings takes: `disputes.updateSettings`. */
@@ -9368,6 +9461,7 @@ export type DisputesUpdateSettingsResult = {
   discordRoles: string;
   discordRolesBack: boolean;
   currency: string;
+  version: string;
 };
 
 /** What get finance access answers: `finance.access`. */
@@ -9605,6 +9699,7 @@ export type FinancePaymentCostsResult = {
     percent: number;
     fixed: number;
   };
+  version: string;
 };
 
 /** What set payment fee rates takes: `finance.setPaymentCosts`. */
@@ -9907,6 +10002,8 @@ export type TaxShowResult = {
   };
   limit: number;
   maxRate: number;
+  version: string;
+  ratesVersion: string;
 };
 
 /** What update tax settings takes: `tax.update`. */
@@ -10190,6 +10287,8 @@ export type TaxUpdateResult = {
   };
   limit: number;
   maxRate: number;
+  version: string;
+  ratesVersion: string;
 };
 
 /** What add or change tax rates takes: `tax.setRates`. */
@@ -10484,6 +10583,8 @@ export type TaxSetRatesResult = {
   };
   limit: number;
   maxRate: number;
+  version: string;
+  ratesVersion: string;
 };
 
 /** What remove a tax rate takes: `tax.deleteRate`. */
@@ -10773,6 +10874,8 @@ export type TaxDeleteRateResult = {
   };
   limit: number;
   maxRate: number;
+  version: string;
+  ratesVersion: string;
 };
 
 /** What list expenses takes: `expenses.list`. */
@@ -11596,6 +11699,7 @@ export type CustomerOrdersShowResult = {
       instructions: string;
       files: unknown[] | Record<string, unknown>;
     };
+    addons: unknown[] | Record<string, unknown>;
   }>;
   general: string;
   discord: unknown;
