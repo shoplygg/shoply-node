@@ -312,6 +312,7 @@ export type StoreEmailSettingsResult = {
   discordCustomPaidEnabled: boolean;
   discordTicketsEnabled: boolean;
   discordResellersEnabled: boolean;
+  discordPaypalEnabled: boolean;
   discordDisputesEnabled: boolean;
   discordStockThreshold: number;
   discordFailure: unknown;
@@ -354,6 +355,7 @@ export type PaymentMethodsListResult = Array<{
   originHint: string;
   callbackHint: string;
   copies: unknown[] | Record<string, unknown>;
+  friends: unknown;
   authorizeUrl: string;
   connected: boolean;
   enabled: boolean;
@@ -377,14 +379,15 @@ export type PaymentMethodsListResult = Array<{
     isSet: boolean;
     value: string;
   }[];
-  toggles: {
+  toggles: Array<{
     name: string;
     label: string;
     hint: string;
     group: string;
     needs: string;
     on: boolean;
-  }[];
+    choices: unknown[] | Record<string, unknown>;
+  }>;
   unpaidHours: unknown;
   updatedAt: unknown;
 }>;
@@ -427,6 +430,7 @@ export type PaymentMethodsSetBalanceResult = Array<{
   originHint: string;
   callbackHint: string;
   copies: unknown[] | Record<string, unknown>;
+  friends: unknown;
   authorizeUrl: string;
   connected: boolean;
   enabled: boolean;
@@ -450,14 +454,15 @@ export type PaymentMethodsSetBalanceResult = Array<{
     isSet: boolean;
     value: string;
   }[];
-  toggles: {
+  toggles: Array<{
     name: string;
     label: string;
     hint: string;
     group: string;
     needs: string;
     on: boolean;
-  }[];
+    choices: unknown[] | Record<string, unknown>;
+  }>;
   unpaidHours: unknown;
   updatedAt: unknown;
 }>;
@@ -482,6 +487,7 @@ export type PaymentMethodsSetUnpaidHoursResult = Array<{
   originHint: string;
   callbackHint: string;
   copies: unknown[] | Record<string, unknown>;
+  friends: unknown;
   authorizeUrl: string;
   connected: boolean;
   enabled: boolean;
@@ -505,14 +511,15 @@ export type PaymentMethodsSetUnpaidHoursResult = Array<{
     isSet: boolean;
     value: string;
   }[];
-  toggles: {
+  toggles: Array<{
     name: string;
     label: string;
     hint: string;
     group: string;
     needs: string;
     on: boolean;
-  }[];
+    choices: unknown[] | Record<string, unknown>;
+  }>;
   unpaidHours: unknown;
   updatedAt: string;
 }>;
@@ -537,6 +544,7 @@ export type PaymentMethodsSetMethodUnpaidHoursResult = Array<{
   originHint: string;
   callbackHint: string;
   copies: unknown[] | Record<string, unknown>;
+  friends: unknown;
   authorizeUrl: string;
   connected: boolean;
   enabled: boolean;
@@ -560,14 +568,15 @@ export type PaymentMethodsSetMethodUnpaidHoursResult = Array<{
     isSet: boolean;
     value: string;
   }[];
-  toggles: {
+  toggles: Array<{
     name: string;
     label: string;
     hint: string;
     group: string;
     needs: string;
     on: boolean;
-  }[];
+    choices: unknown[] | Record<string, unknown>;
+  }>;
   unpaidHours: number;
   updatedAt: string;
 }>;
@@ -7770,7 +7779,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "17a715fc-872e-4907-b0ec-f6c1ca743380": {
+  "237ccb40-c902-4c6b-8888-6f651d84fc59": {
     label: string;
     color: string;
     kind: string;
@@ -8704,8 +8713,8 @@ export interface FraudEventsListParams {
    * Left out, it is 20.
    */
   perPage?: number;
-  /** Only events of this reason. `changes` is every change to the rules and settings. */
-  reason?: "blacklist" | "vpn" | "country" | "unpaid_limit" | "dispute" | "allowed" | "refund" | "changes";
+  /** Only events of this reason. `changes` is every change to the rules and settings; `imported` is a line of another platform's log, brought by Platform Migration. */
+  reason?: "blacklist" | "vpn" | "country" | "unpaid_limit" | "dispute" | "allowed" | "refund" | "imported" | "changes";
   /** Part of an email address, an IP address or a rule's value. */
   search?: string;
   /** Only events in this period. */
@@ -8742,8 +8751,8 @@ export type FraudEventsListItem = {
 
 /** What export fraud events takes: `fraudEvents.export`. */
 export interface FraudEventsExportParams {
-  /** Only events of this reason. `changes` is every change to the rules and settings. */
-  reason?: "blacklist" | "vpn" | "country" | "unpaid_limit" | "dispute" | "allowed" | "refund" | "changes";
+  /** Only events of this reason. `changes` is every change to the rules and settings; `imported` is a line of another platform's log, brought by Platform Migration. */
+  reason?: "blacklist" | "vpn" | "country" | "unpaid_limit" | "dispute" | "allowed" | "refund" | "imported" | "changes";
   /** Part of an email address, an IP address or a rule's value. */
   search?: string;
   /** `1` for how many rows the file would have, as `{ rows }`, in place of the file. Not counted against the store's exports, and refused with 429 where none are left. */
