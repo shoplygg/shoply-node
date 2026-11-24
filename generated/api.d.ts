@@ -615,6 +615,7 @@ export type AnalyticsOverviewResult = {
     inProgress: boolean;
   };
   currencyCode: string;
+  otherCurrencies: unknown[] | Record<string, unknown>;
   totals: {
     revenue: number;
     orders: number;
@@ -4420,6 +4421,7 @@ export type OrdersShowResult = {
   customerTotals: {
     totalOrders: number;
     totalSpend: number;
+    otherSpend: unknown[] | Record<string, unknown>;
     paidOrders: number;
   };
   customerOrders: {
@@ -6454,6 +6456,7 @@ export type CustomersListItem = {
   dateCreated: string;
   totalOrders: number;
   totalSpend: number;
+  otherSpend: unknown[] | Record<string, unknown>;
   paidOrders: number;
   lastOrderAt: unknown;
   balance: number;
@@ -6479,6 +6482,7 @@ export type CustomersCreateResult = {
   dateCreated: string;
   totalOrders: number;
   totalSpend: number;
+  otherSpend: unknown[] | Record<string, unknown>;
   paidOrders: number;
   lastOrderAt: unknown;
   balance: number;
@@ -6585,7 +6589,9 @@ export type CustomersShowResult = {
   dateCreated: string;
   totalOrders: number;
   totalSpend: number;
+  otherSpend: unknown[] | Record<string, unknown>;
   paidOrders: number;
+  paidInCurrency: number;
   lastOrderAt: unknown;
   currencyCode: string;
   ordersTruncated: boolean;
@@ -6820,7 +6826,7 @@ export type CustomerTagsCreateResult = {
 export interface CustomerTagsAutomaticParams {
   /** Whether VIP is put on. */
   vipOn?: boolean;
-  /** A VIP has spent at least this, in the store's currency, on completed orders. 0 leaves it out. */
+  /** A VIP has spent at least this on completed orders in the store's currency today, as `totalSpend` counts it: what a buyer paid in another is not counted. 0 leaves it out. */
   vipSpent?: number;
   /** Or paid for at least this many orders. 0 leaves it out. */
   vipOrders?: number;
@@ -7851,7 +7857,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "5553d50f-7e0b-405b-9a29-b30b84627a91": {
+  "7502259b-6fc7-41f3-9052-c8675b99433a": {
     label: string;
     color: string;
     kind: string;
@@ -9561,6 +9567,11 @@ export type FinanceProfitResult = {
     profit: unknown;
     costSet: string;
   }[];
+  otherCurrencies: unknown[] | Record<string, unknown>;
+  unknownExpenses: {
+    count: number;
+    total: number;
+  };
 };
 
 /** What get the books takes: `finance.accounting`. */
@@ -9622,6 +9633,11 @@ export type FinanceAccountingResult = {
     orders: number;
     expenses: number;
   };
+  others: unknown[] | Record<string, unknown>;
+  unknownExpenses: {
+    count: number;
+    total: number;
+  };
   countries: {
     country: string;
     name: string;
@@ -9639,9 +9655,11 @@ export type FinanceAccountingResult = {
     net: number;
   }[];
   taxReport: {
+    currency: string;
     rows: unknown[] | Record<string, unknown>;
     taxable: number;
     tax: number;
+    others: unknown[] | Record<string, unknown>;
   };
 };
 
@@ -10914,6 +10932,7 @@ export type ExpensesListResult = {
   method: string;
   reference: string;
   amount: number;
+  currency: string;
   entered: unknown;
   productId: unknown;
   recurring: boolean;
@@ -10961,6 +10980,7 @@ export type ExpensesCreateResult = {
   method: string;
   reference: string;
   amount: number;
+  currency: string;
   entered: unknown;
   productId: unknown;
   recurring: boolean;
@@ -10998,9 +11018,11 @@ export type ExpensesSummaryResult = {
   };
   spent: number;
   previous: number;
+  otherCurrencies: unknown[] | Record<string, unknown>;
   recurring: {
     count: number;
     monthly: number;
+    others: unknown[] | Record<string, unknown>;
   };
   largest: {
     name: string;
@@ -11112,6 +11134,8 @@ export interface ExpensesUpdateParams {
   reference?: string;
   /** A product this expense is a cost of. */
   productId?: string;
+  /** With its amount as it was, the currency that amount is in: for an expense whose currency is not known (`currency` null), or to put right one that is wrong. Nothing is converted. With a new `amount` it is not read: a new amount is in the store's currency today. */
+  amountCurrency?: string;
 }
 
 /** What update an expense answers: `expenses.update`. */
@@ -11128,6 +11152,7 @@ export type ExpensesUpdateResult = {
   method: string;
   reference: string;
   amount: number;
+  currency: string;
   entered: unknown;
   productId: unknown;
   recurring: boolean;
@@ -11234,6 +11259,7 @@ export type RecurringExpensesListResult = {
   method: string;
   reference: string;
   amount: number;
+  currency: string;
   cadence: string;
   onDay: number;
   nextOn: string;
@@ -11247,7 +11273,7 @@ export type RecurringExpensesListResult = {
 export interface RecurringExpensesCreateParams {
   /** Who is paid, up to 120 characters. */
   payee: string;
-  /** How much each time, in the store's currency. */
+  /** How much each time, in the store's currency today. */
   amount: number;
   /** How often it comes round. */
   cadence: "month" | "year";
@@ -11272,6 +11298,7 @@ export type RecurringExpensesCreateResult = {
   method: string;
   reference: string;
   amount: number;
+  currency: string;
   cadence: string;
   onDay: number;
   nextOn: string;
@@ -11285,7 +11312,7 @@ export type RecurringExpensesCreateResult = {
 export interface RecurringExpensesUpdateParams {
   /** Who is paid, up to 120 characters. */
   payee: string;
-  /** How much each time, in the store's currency. */
+  /** How much each time, in the store's currency today. */
   amount: number;
   /** How often it comes round. */
   cadence: "month" | "year";
@@ -11299,6 +11326,8 @@ export interface RecurringExpensesUpdateParams {
   note?: string;
   /** A reference, up to 160 characters. */
   reference?: string;
+  /** With its amount as it was, the currency that amount is in: for one whose currency is not known (`currency` null), or to put right one that is wrong. Nothing is converted. The expenses it writes from then on are in it; those it has written keep theirs. */
+  amountCurrency?: string;
 }
 
 /** What update a recurring expense answers: `recurringExpenses.update`. */
@@ -11310,6 +11339,7 @@ export type RecurringExpensesUpdateResult = {
   method: string;
   reference: string;
   amount: number;
+  currency: string;
   cadence: string;
   onDay: number;
   nextOn: string;
@@ -11338,6 +11368,7 @@ export type RecurringExpensesSkipResult = {
     method: string;
     reference: string;
     amount: number;
+    currency: string;
     cadence: string;
     onDay: number;
     nextOn: string;
@@ -12608,7 +12639,7 @@ export interface ShoplyResourcesAnalytics {
   /**
    * **Get the overview**
    *
-   * A period's headline figures (revenue, orders, customers and the rest), the same figures for the period before, and a day by day series. What the dashboard's home page draws.
+   * A period's headline figures (revenue, orders, customers and the rest), the same figures for the period before, and a day by day series. What the dashboard's home page draws. Every figure of money is in the store's currency today (`currencyCode`), its orders alone; what the period took in another currency is `otherCurrencies`, each in its own, never added in or converted. A count that is not money counts every order.
    *
    * Needs the `analytics.read` permission (Read Analytics). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -14460,7 +14491,7 @@ export interface ShoplyResourcesCustomers {
   /**
    * **List customers**
    *
-   * The store's customers, a page at a time, each with how many orders they have paid for, what they have spent, their balance and their `tags`: Shoply's two first (`vip` and `disputed`, worked out from their orders as they are read), then the store's own.
+   * The store's customers, a page at a time, each with how many orders they have paid for, what they have spent in the store's currency today (`totalSpend`) and in any other (`otherSpend`, never added in or converted), their balance and their `tags`: Shoply's two first (`vip` and `disputed`, worked out from their orders as they are read), then the store's own.
    *
    * Needs the `customers.read` permission (Read Customers).
    *
@@ -14480,7 +14511,7 @@ export interface ShoplyResourcesCustomers {
   /**
    * **Export customers**
    *
-   * The customers the same filters would list, as a CSV file: each one's email, when they were first seen, the orders they paid for and what they spent, their first and last paid order, their store balance, their affiliate code and balance where they have one, their tags, and whether they are subscribed to the store's news and offers. Every customer the filters match is in the file, however many: it is sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, orders, customers, fraud events, blacklist rules and allowlist entries together, whoever asks: after that the answer is 429.
+   * The customers the same filters would list, as a CSV file: each one's email, when they were first seen, the orders they paid for and what they spent in the store's currency today, with what they spent in any other in a column of its own, their first and last paid order, their store balance, their affiliate code and balance where they have one, their tags, and whether they are subscribed to the store's news and offers. Every customer the filters match is in the file, however many: it is sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, orders, customers, fraud events, blacklist rules and allowlist entries together, whoever asks: after that the answer is 429.
    *
    * Needs the `customers.read` permission (Read Customers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -14500,7 +14531,7 @@ export interface ShoplyResourcesCustomers {
   /**
    * **Get a customer**
    *
-   * One customer: their orders, their balance and its history, their `tags`, whether they are blacklisted, and their affiliate figures if they are one.
+   * One customer: their orders, what they have spent in the store's currency today (`totalSpend`, over `paidInCurrency` of their paid orders) and in any other (`otherSpend`), their balance and its history, their `tags`, whether they are blacklisted, and their affiliate figures if they are one.
    *
    * Needs the `customers.read` permission (Read Customers).
    *
@@ -14593,7 +14624,7 @@ export interface ShoplyResourcesCustomerTags {
   /**
    * **List customer tags**
    *
-   * The store's own tags as `data`, by name, each with `customers`, how many wear it. `meta.automatic` is Shoply's two: VIP's rule (`vipOn`, `vipSpent` in the store's currency, `vipOrders` completed orders, `vipDays` the period, 0 for all time; either number 0 leaves that half out) and `disputedOn`, with `vipCustomers` and `disputedCustomers`, how many wear each today.
+   * The store's own tags as `data`, by name, each with `customers`, how many wear it. `meta.automatic` is Shoply's two: VIP's rule (`vipOn`, `vipSpent` in the store's currency today, counting the orders in it alone, `vipOrders` completed orders in any currency, `vipDays` the period, 0 for all time; either number 0 leaves that half out) and `disputedOn`, with `vipCustomers` and `disputedCustomers`, how many wear each today.
    *
    * Needs the `customers.read` permission (Read Customers).
    *
@@ -15298,7 +15329,7 @@ export interface ShoplyResourcesResellerOrders {
   /**
    * **Export reseller orders**
    *
-   * The orders the same filters would list, as a CSV file: Order ID, Reseller, Bought By, Product, Variant, Quantity, Total, Currency, Bought With and Date. No delivered key is in it. Every row the filters match is in the file, up to 50,000, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
+   * The orders the same filters would list, as a CSV file: Order ID, Reseller, Bought By, Product, Variant, Quantity, Total, Currency, Bought With and Date. No delivered key is in it. Every row the filters match is in the file, however many, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
    *
    * Needs the `resellers.read` permission (Read Resellers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15331,7 +15362,7 @@ export interface ShoplyResourcesResellerTopUps {
   /**
    * **Export top-ups**
    *
-   * The top-ups the same filters would list, as a CSV file: Top-up ID, Reseller, Paid By, Amount, Currency, Paid With, Status, Opened and Paid. Every row the filters match is in the file, up to 50,000, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
+   * The top-ups the same filters would list, as a CSV file: Top-up ID, Reseller, Paid By, Amount, Currency, Paid With, Status, Opened and Paid. Every row the filters match is in the file, however many, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
    *
    * Needs the `resellers.read` permission (Read Resellers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15739,7 +15770,7 @@ export interface ShoplyResourcesFinance {
   /**
    * **Get profit**
    *
-   * What the store kept in a period and how that is made up, beside the period before: net sales, the cost of goods, payment fees, affiliate commission, expenses and net profit, twelve months of sales and profit, and every product with what each variant sold and cost. A sale is what the buyer paid: at its sale price, after its coupon and any affiliate link's discount, without tax. Payment fees are worked out from the rates the store typed, never read from a provider, so they can be slightly off. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
+   * What the store kept in a period and how that is made up, beside the period before: net sales, the cost of goods, payment fees, affiliate commission, expenses and net profit, twelve months of sales and profit, and every product with what each variant sold and cost. A sale is what the buyer paid: at its sale price, after its coupon and any affiliate link's discount, without tax. Payment fees are worked out from the rates the store typed, never read from a provider, so they can be slightly off. Every figure is in the store's currency today (`currency`), its orders and its expenses alone. What the period took or spent in another currency is `otherCurrencies`, each in its own, and the expenses whose currency is not known are `unknownExpenses`: nothing is added across currencies or converted. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `finance.read` permission (Read Finance). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15749,7 +15780,7 @@ export interface ShoplyResourcesFinance {
   /**
    * **Get the books**
    *
-   * The books for a period: the profit and loss line by line beside the period before, where the buyers were, and what each payment method took in. Gross sales are at the prices before any sale, and what sales, discounts, refunds and chargebacks took off is a line each; affiliate commission is a cost of sales. Tax collected is not income and is in none of it but the tax report. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
+   * The books for a period: the profit and loss line by line beside the period before, where the buyers were, and what each payment method took in. Gross sales are at the prices before any sale, and what sales, discounts, refunds and chargebacks took off is a line each; affiliate commission is a cost of sales. Tax collected is not income and is in none of it but the tax report. The statement is in the store's currency today (`currency`), its orders and its expenses alone. Each other currency the period or the one before took or spent anything in has a statement of its own in `others`, beside the period before in that currency, and the expenses whose currency is not known are `unknownExpenses`. `taxReport` is the same: its rows in the store's currency, then `others`. Nothing is added across currencies or converted. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `finance.read` permission (Read Finance). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15845,7 +15876,7 @@ export interface ShoplyResourcesExpenses {
   /**
    * **List expenses**
    *
-   * A period's expenses, newest first, up to 2,000 of them. `meta.totals` is what the expenses matched come to, counting every one, and `meta.groups` the same by category. Refused with `business_details_required` until the store has its business details.
+   * A period's expenses, newest first, up to 2,000 of them, each with the `currency` its amount is in (null where it is not known). `meta.totals` is what the expenses matched in the store's currency today (`meta.currency`) come to, counting every one, and `meta.groups` the same by category. `meta.otherCurrencies` is what those in each other currency come to, and those whose currency is not known (`currency` null), never added in or converted. `meta.listedOf` is how many the filters match, whatever their currency. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `expenses.read` permission (Read Expenses).
    *
@@ -15865,7 +15896,7 @@ export interface ShoplyResourcesExpenses {
   /**
    * **Get an expense summary**
    *
-   * A period's spending at a glance: the total beside the period before, what repeats, the largest category, how many have receipts, twelve months of totals and what is coming up. Refused with `business_details_required` until the store has its business details.
+   * A period's spending at a glance: the total beside the period before, what repeats, the largest category, how many have receipts, twelve months of totals and what is coming up. The figures are in the store's currency today; `otherCurrencies` is what the period spent in each other currency, and in none known. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `expenses.read` permission (Read Expenses). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15895,7 +15926,7 @@ export interface ShoplyResourcesExpenses {
   /**
    * **Update an expense**
    *
-   * Changes an expense. A field left out stays as it is. Refused with `business_details_required` until the store has its business details.
+   * Changes an expense. A field left out stays as it is. An expense keeps the currency its amount was typed in, the store's of that moment, while its amount stays as it was; a new amount is in the store's currency today. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `expenses.write` permission (Change Expenses).
    *
@@ -16011,7 +16042,7 @@ export interface ShoplyResourcesRecurringExpenses {
   /**
    * **List recurring expenses**
    *
-   * The expenses that come round every month or year, with the day each is next due. A store holds up to 100. Refused with `business_details_required` until the store has its business details.
+   * The expenses that come round every month or year, with the day each is next due and the `currency` its amount is in (null where it is not known). A store holds up to 100. `meta.running` is what the running ones come to a month, a yearly one as a twelfth: `monthly` those in the store's currency today, `others` those in each other currency and those not known, never added in or converted, and `count` every one. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `expenses.read` permission (Read Expenses).
    *
@@ -16031,7 +16062,7 @@ export interface ShoplyResourcesRecurringExpenses {
   /**
    * **Update a recurring expense**
    *
-   * Changes a recurring expense. A field left out stays as it is. The expenses it has already written are not changed. Refused with `business_details_required` until the store has its business details.
+   * Changes a recurring expense. A field left out stays as it is. The expenses it has already written are not changed. It keeps the currency its amount was typed in while its amount stays as it was; a new amount is in the store's currency today. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `expenses.write` permission (Change Expenses).
    *
@@ -17084,43 +17115,43 @@ export interface WebhookEventData {
   /**
    * A business joined the store's reseller panel through one of its invite links.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.joined": Record<string, unknown>;
   /**
    * A reseller was paused or made active again, or given another tier or discount, by the store or by Shoply; or paused because a top-up's payment was taken back.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.updated": Record<string, unknown>;
   /**
    * The store removed a reseller: their team can no longer sign in. Their orders, top-ups and balance history are kept.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.removed": Record<string, unknown>;
   /**
    * A reseller's balance changed: a top-up paid, a purchase, a change by hand, or a top-up's payment taken back.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.balance_changed": Record<string, unknown>;
   /**
    * A reseller's top-up was paid, or marked paid by the store, and is on their balance.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.top_up_paid": Record<string, unknown>;
   /**
    * A reseller says they paid a top-up with one of the store's custom payment methods, and it waits for the store to approve or reject it. Approved, it is `reseller.top_up_paid`.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.top_up_submitted": Record<string, unknown>;
   /**
    * A reseller bought from the panel, in the panel itself, with their API or by a delivery URL, paid from their balance.
    *
-   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual` or `chargeback`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
+   * `data`: For `reseller.joined`, `reseller.updated` and `reseller.removed`, the reseller, as [List resellers](https://docs.shoply.gg/api-reference/resellers/list-resellers) answers one. `reseller.balance_changed` adds `change`: its `kind` (`topup`, `order`, `manual`, `chargeback` or `refund`), `amount`, `balanceAfter`, `orderId`, `note`, `actor` and `createdAt`. The two `reseller.top_up_` events have the top-up, as [List top-ups](https://docs.shoply.gg/api-reference/resellers/list-top-ups) answers it, and `reseller.order_completed` the order, as [List reseller orders](https://docs.shoply.gg/api-reference/resellers/list-reseller-orders) answers it.
    */
   "reseller.order_completed": Record<string, unknown>;
   /**
