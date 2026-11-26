@@ -1646,6 +1646,8 @@ export interface RoutingUpdateParams {
   guardWindow?: number;
   /** The percent of a processor's paid orders disputed that the store is told of, once a week at most, above 0 and up to 100. Empty or null for none. Nothing is moved for it. */
   disputeAlert?: number;
+  /** The `settings.version` you last read. Sent, the change is refused with `stale_write` if what this saves has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change Payment Routing answers: `routing.update`. */
@@ -1787,6 +1789,8 @@ export interface RoutingUpdateProcessorParams {
   minOrder?: number;
   /** The largest order it is given. At least `minOrder`. */
   maxOrder?: number;
+  /** The processor's `version` (in `processors`) you last read. Sent, the change is refused with `stale_write` if that processor has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change a processor answers: `routing.updateProcessor`. */
@@ -2117,6 +2121,8 @@ export interface RoutingUpdateRuleParams {
   action: "only" | "never";
   /** The processor the rule is about, one in the routing. */
   provider: string;
+  /** The rule's `version` (in `rules`) you last read. Sent, the change is refused with `stale_write` if the rule has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change a rule answers: `routing.updateRule`. */
@@ -2373,6 +2379,8 @@ export interface CustomMethodsUpdateParams {
   requiresPicture?: boolean;
   /** Whether the checkout offers it. */
   enabled?: boolean;
+  /** The method's `version` you last read. Sent, the change is refused with `stale_write` if the method has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a custom payment method answers: `customMethods.update`. */
@@ -5528,6 +5536,8 @@ export interface BlogCategoriesUpdateParams {
   description?: string;
   /** The part of its address after `/blog/`. Left out, it is made from the name. A post and a category cannot share one. */
   slug?: string;
+  /** The category's `version` you last read. Sent, the change is refused with `stale_write` if the category has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a blog category answers: `blogCategories.update`. */
@@ -5648,6 +5658,8 @@ export interface BlogPostsUpdateParams {
   seoTitle?: string;
   /** Its own description in search results. Empty is the start of its text. */
   seoDescription?: string;
+  /** The post's `version` you last read. Sent, the change is refused with `stale_write` if the post has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a blog post answers: `blogPosts.update`. */
@@ -5754,6 +5766,8 @@ export interface SeoUpdateParams {
   measurementId?: string;
   /** That property's Measurement Protocol API secret. It is never answered back. */
   apiSecret?: string;
+  /** The `version` you last read. Sent, the change is refused with `stale_write` if any of these settings has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update search settings answers: `seo.update`. */
@@ -5805,6 +5819,8 @@ export interface RedirectsUpdateParams {
   from: string;
   /** Where it leads, as a path on the store. A redirect never leaves the store, and never leads to an address that is itself redirected. */
   to: string;
+  /** The redirect's `version` you last read. Sent, the change is refused with `stale_write` if the redirect has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a redirect answers: `redirects.update`. */
@@ -5865,6 +5881,8 @@ export interface SitemapUpdateKindParams {
   priority?: string;
   /** How often it changes. */
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
+  /** The kind's `version` (in `kinds`) you last read. Sent, the change is refused with `stale_write` if that kind's rule has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a kind of address answers: `sitemap.updateKind`. */
@@ -5900,6 +5918,8 @@ export interface SitemapUpdateEntryParams {
   kind: "pages" | "categories" | "products" | "blog";
   /** Which address of that kind, as "Get the sitemap" names it. */
   ref: string;
+  /** The entry's `version` (in its kind's `entries`) you last read. Sent, the change is refused with `stale_write` if the entry has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
   /** Whether the sitemap lists it. */
   listed?: boolean;
   /** Its priority, from `0.1` to `1.0`. */
@@ -5967,6 +5987,8 @@ export interface CartRecoveryUpdateParams {
   secondSubject?: string;
   /** The percent off its coupon. One of 0, 5, 10, 15, 20, 25. 0 sends it with no coupon. */
   secondPercent?: number;
+  /** The `version` you last read. Sent, the change is refused with `stale_write` if any of these settings has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change Cart Recovery answers: `cartRecovery.update`. */
@@ -6101,6 +6123,8 @@ export interface WinBackUpdateParams {
   secondPercent?: number;
   /** Who is written to: empty for every subscriber, `vip`, or the ID of one of the store's tags. */
   audience?: string;
+  /** The `version` you last read. Sent, the change is refused with `stale_write` if any of these settings has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change Win-Back answers: `winBack.update`. */
@@ -6913,6 +6937,8 @@ export interface CustomerTagsUpdateParams {
   name?: string;
   /** Its colour. */
   tone?: "neutral" | "primary" | "success" | "warning" | "danger";
+  /** The tag's `version` you last read. Sent, the change is refused with `stale_write` if the tag has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change a customer tag answers: `customerTags.update`. */
@@ -7030,6 +7056,8 @@ export interface AffiliatesUpdateParams {
   discount?: number;
   /** Whether their link works. Switched off, it takes nothing off and earns nothing. */
   active?: boolean;
+  /** The affiliate's `version` you last read. Sent, the change is refused with `stale_write` if what this saves of them has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update an affiliate answers: `affiliates.update`. */
@@ -7230,6 +7258,8 @@ export interface AffiliateProgrammeUpdateParams {
   toStore?: boolean;
   /** Whether an affiliate may ask for a payout. */
   payouts?: boolean;
+  /** The programme's `version` (`meta.version`) you last read. Sent, the change is refused with `stale_write` if any of its settings has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update the affiliate programme answers: `affiliateProgramme.update`. */
@@ -7668,6 +7698,8 @@ export interface TeamsUpdateParams {
   name: string;
   /** What its people may do, by name (List the team answers every permission in `permissions`). What a permission leans on is added with it: `stock.edit` brings `stock.view` and `products.view`. */
   permissions: string[];
+  /** The team's `version` (in `teams`) you last read. Sent, the change is refused with `stale_write` if the team has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a team answers: `teams.update`. */
@@ -7825,6 +7857,8 @@ export interface ResellersUpdateSettingsParams {
   currency?: string;
   /** The smallest top-up a reseller can make, 5.00 to 100,000.00. */
   minTopup?: number;
+  /** The settings' `version` (`meta.version`) you last read. Sent, the change is refused with `stale_write` if any of them has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update the panel's settings answers: `resellers.updateSettings`. */
@@ -8040,6 +8074,8 @@ export interface ResellerInvitesUpdateParams {
    * Left out, it is true.
    */
   enabled?: boolean;
+  /** The link's `version` you last read. Sent, the change is refused with `stale_write` if the link has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update an invite link answers: `resellerInvites.update`. */
@@ -8110,6 +8146,8 @@ export interface ResellerAnnouncementsUpdateParams {
    * Left out, it is false.
    */
   pinned?: boolean;
+  /** The announcement's `version` you last read. Sent, the change is refused with `stale_write` if the announcement has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update an announcement answers: `resellerAnnouncements.update`. */
@@ -8359,6 +8397,8 @@ export interface ResellersUpdateParams {
   discount?: number;
   /** Whether they can buy and top up. */
   status?: "active" | "paused";
+  /** The reseller's `version` you last read. Sent, the change is refused with `stale_write` if what this saves of them has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update a reseller answers: `resellers.update`. */
@@ -8478,6 +8518,8 @@ export type ResellersSetBalanceResult = {
 export interface ResellersUpdateMemberParams {
   /** What they may do, by name: `products.view`, `products.buy`, `orders.view`, `orders.keys`, `balance.view`, `balance.topup`, `api.keys`, `api.urls`, `team.view`, `team.manage`, `alerts.manage`. */
   permissions: string[];
+  /** The member's `version` (in the reseller's `team`) you last read. Sent, the change is refused with `stale_write` if the member has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change what a reseller's member may do answers: `resellers.updateMember`. */
@@ -8676,6 +8718,8 @@ export interface BlacklistUpdateParams {
    * Left out, it is true.
    */
   enabled?: boolean;
+  /** The rule's `updatedAt` you last read. Sent, the change is refused with `stale_write` if the rule has changed since. Left out, it is saved whatever happened in between. */
+  expectedUpdatedAt?: string;
 }
 
 /** What update a blacklist rule answers: `blacklist.update`. */
@@ -8817,6 +8861,8 @@ export interface AllowlistUpdateParams {
    * Left out, it is true.
    */
   enabled?: boolean;
+  /** The entry's `updatedAt` you last read. Sent, the change is refused with `stale_write` if the entry has changed since. Left out, it is saved whatever happened in between. */
+  expectedUpdatedAt?: string;
 }
 
 /** What update an allowlist entry answers: `allowlist.update`. */
@@ -9513,6 +9559,8 @@ export interface DisputesUpdateSettingsParams {
   discordRoles?: "keep" | "take" | "kick" | "ban";
   /** Whether a dispute closed in the store's favour gives the roles back, adds a kicked buyer again and lifts a ban. */
   discordRolesBack?: boolean;
+  /** The `version` you last read. Sent, the change is refused with `stale_write` if any of these settings has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What change dispute settings answers: `disputes.updateSettings`. */
@@ -9794,6 +9842,8 @@ export interface FinanceSetPaymentCostsParams {
     /** The fixed amount it keeps of each payment, in the store's currency. */
     fixed?: number;
   }[];
+  /** The `version` of the payment costs you last read. Sent, the change is refused with `stale_write` if any of them has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What set payment fee rates answers: `finance.setPaymentCosts`. */
@@ -10095,6 +10145,8 @@ export interface TaxUpdateParams {
   included?: boolean;
   /** Whether a business buyer's VAT number takes the tax off, when the EU's register confirms it and it is from another country than the store's. */
   business?: boolean;
+  /** The `version` you last read. Sent, the change is refused with `stale_write` if any of these settings has changed since; the rates have a `ratesVersion` of their own. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What update tax settings answers: `tax.update`. */
@@ -10383,6 +10435,8 @@ export interface TaxSetRatesParams {
     /** The rate, in percent. Left out for a whole country, its built-in rate. A state's rate is always sent. */
     rate?: number;
   }[];
+  /** The `ratesVersion` you last read. Sent, the change is refused with `stale_write` if a rate has changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What add or change tax rates answers: `tax.setRates`. */
@@ -11199,6 +11253,8 @@ export interface ExpensesUpdateParams {
   productId?: string;
   /** With its amount as it was, the currency that amount is in: for an expense whose currency is not known (`currency` null), or to put right one that is wrong. Nothing is converted. With a new `amount` it is not read: a new amount is in the store's currency today. */
   amountCurrency?: string;
+  /** The expense's `updatedAt` you last read. Sent, the change is refused with `stale_write` if the expense has changed since. Left out, it is saved whatever happened in between. */
+  expectedUpdatedAt?: string;
 }
 
 /** What update an expense answers: `expenses.update`. */
@@ -11285,6 +11341,8 @@ export interface ExpenseCategoriesUpdateParams {
   name: string;
   /** Its icon. Left out, it stays as it is. */
   icon?: string;
+  /** The category's `updatedAt` you last read. Sent, the change is refused with `stale_write` if the category has changed since. Left out, it is saved whatever happened in between. */
+  expectedUpdatedAt?: string;
 }
 
 /** What update an expense category answers: `expenseCategories.update`. */
@@ -11391,6 +11449,8 @@ export interface RecurringExpensesUpdateParams {
   reference?: string;
   /** With its amount as it was, the currency that amount is in: for one whose currency is not known (`currency` null), or to put right one that is wrong. Nothing is converted. The expenses it writes from then on are in it; those it has written keep theirs. */
   amountCurrency?: string;
+  /** The recurring expense's `updatedAt` you last read. Sent, the change is refused with `stale_write` if it has changed since. Left out, it is saved whatever happened in between. */
+  expectedUpdatedAt?: string;
 }
 
 /** What update a recurring expense answers: `recurringExpenses.update`. */
@@ -15425,7 +15485,7 @@ export interface ShoplyResourcesResellerOrders {
   /**
    * **Get a reseller order**
    *
-   * One reseller order whole, as the dashboard's page for it shows it: who bought it (`reseller`, and `boughtBy`, the member of their team), how (`via`), the `total` taken off their balance, `listTotal` (what it came to at the panel's list prices when bought) and `discount` (what their price took off it), both null for an order from before those were kept, and `balanceAfter`. Each of `lines` is an option it bought, with its `unitPrice` and `quantity` and what it delivered: `keys`, `items` (what a dynamic delivery's server handed back, a line each), `instructions`, and `waiting` while a dynamic line is still being fetched. A store's own order or a top-up answers 404.
+   * One reseller order whole, as the dashboard's page for it shows it: who bought it (`reseller`, and `boughtBy`, the member of their team), how (`via`), the `total` taken off their balance, `listTotal` (what it came to at the panel's list prices when bought) and `discount` (what their price took off it), both null for an order from before those were kept, and `balanceAfter`. Each of `lines` is an option it bought, with its `unitPrice` and `quantity` and what it delivered: `keys`, `items` (what a dynamic delivery's server handed back, a line each), `instructions`, and `waiting` while a dynamic line is still being fetched. What it delivered is answered only to a key that also holds `orders.read`, as a store order's is: to any other, `keys` and `items` are empty, `instructions` is empty, `delivered` says how many, and `goodsShown` is false. A store's own order or a top-up answers 404.
    *
    * Needs the `resellers.read` permission (Read Resellers).
    *
@@ -16234,7 +16294,7 @@ export interface ShoplyResourcesRequests {
   /**
    * **Get an API request**
    *
-   * One request, with what was sent and what came back. Long bodies are cut short, and values that are secrets or goods (a password, license keys going into stock) are not kept. The two bodies are answered only to a key that holds the scope of what the request did, and `bodiesWithheld` is true where they were kept back. A request's ID is the `X-Request-Id` header of its answer.
+   * One request, with what was sent and what came back. Long bodies are cut short. A secret is never kept, in what was sent, what came back or the query: a value under a name that says it is one (a password, a signing secret, a token) and a value shaped like one under any name (an API key, a join link) is `[not kept]`. Nor are license keys going into stock. The two bodies are answered only to a key that holds the scope of what the request did, and `bodiesWithheld` is true where they were kept back. A request's ID is the `X-Request-Id` header of its answer.
    *
    * Needs the `logs.read` permission (Read API Requests).
    *
@@ -16656,7 +16716,7 @@ export interface ShoplyCustomerResources {
    *
    * Emails a six-digit code to the address a buyer typed, for them to type back with Sign in with the code. The code works for 10 minutes, five tries.
    *
-   * The answer is the same for any address, and a code is only mailed to an address that has orders at the store, so this cannot be used to find out who has bought there. One address is sent a code a minute at most, five an hour and ten a day: past that the answer is `code_cooldown` with `resendIn`, the seconds to wait. A store sends 60 codes an hour at most, and past that, or on a busy hour for the whole platform, the answer is `store_busy`.
+   * The answer is the same for any address, and a code is only mailed to an address that has orders at the store, so this cannot be used to find out who has bought there. One address is sent a code a minute at most, five an hour and ten a day: past that the answer is `code_cooldown` with `resendIn`, the seconds to wait. A store sends 60 codes an hour at most, and past that the answer is `store_busy`. Other stores' codes never count against it.
    *
    * Call it from the buyer's own device. It is counted for the address that asks, 10 an hour, so a server asking for every buyer would run out at once.
    *
@@ -17165,37 +17225,37 @@ export interface WebhookEventData {
   /**
    * A team was made at the store, with what its people may do.
    *
-   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed` or `left`) and `keysStopped`.
+   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed`, `left`, or `account_deleted` when their Shoply account was deleted, 30 days after it was closed) and `keysStopped`.
    */
   "team.created": Record<string, unknown>;
   /**
    * A team was renamed or given other permissions. Its people can do what it now holds from their next request.
    *
-   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed` or `left`) and `keysStopped`.
+   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed`, `left`, or `account_deleted` when their Shoply account was deleted, 30 days after it was closed) and `keysStopped`.
    */
   "team.updated": Record<string, unknown>;
   /**
    * A team with nobody on it was deleted, with its invites not yet taken up.
    *
-   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed` or `left`) and `keysStopped`.
+   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed`, `left`, or `account_deleted` when their Shoply account was deleted, 30 days after it was closed) and `keysStopped`.
    */
   "team.deleted": Record<string, unknown>;
   /**
    * Somebody took up an invite and can now reach the store from their store switcher.
    *
-   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed` or `left`) and `keysStopped`.
+   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed`, `left`, or `account_deleted` when their Shoply account was deleted, 30 days after it was closed) and `keysStopped`.
    */
   "team.member_joined": Record<string, unknown>;
   /**
    * Somebody on the team was moved to another team, and can do what that team holds.
    *
-   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed` or `left`) and `keysStopped`.
+   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed`, `left`, or `account_deleted` when their Shoply account was deleted, 30 days after it was closed) and `keysStopped`.
    */
   "team.member_moved": Record<string, unknown>;
   /**
-   * Somebody can no longer reach the store: they were removed, or they left. The API keys they made and the apps they connected stopped working with them.
+   * Somebody can no longer reach the store: they were removed, they left, or their Shoply account was deleted. The API keys they made and the apps they connected stopped working with them.
    *
-   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed` or `left`) and `keysStopped`.
+   * `data`: For `team.created` and `team.updated` the team as [Get the team](https://docs.shoply.gg/api-reference/teams/get-the-team) answers it in `teams`, without its `people`; `team.deleted` has its `id` and `name`. The three `team.member_` events have the person as Get the team answers them on a team (`id`, `teamId`, `name`, `email`, `joinedAt`), with `team`, the team they are on now or were on, by `id` and `name`; `team.member_moved` adds `from`, the team they left, and `team.member_left` adds `reason` (`removed`, `left`, or `account_deleted` when their Shoply account was deleted, 30 days after it was closed) and `keysStopped`.
    */
   "team.member_left": Record<string, unknown>;
   /**
