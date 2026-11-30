@@ -2334,7 +2334,7 @@ export interface CustomMethodsCreateParams {
   name?: string;
   /** A line under its name at checkout, up to 160 characters. */
   description?: string;
-  /** For `instructions`: how to pay, in Markdown, up to 300 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in. */
+  /** For `instructions`: how to pay, in Markdown, up to 1000 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in. */
   instructions?: string;
   /** For `redirect`: the https address the buyer is sent to, up to 1000 characters, with the same variables filled in. */
   redirectUrl?: string;
@@ -2369,7 +2369,7 @@ export interface CustomMethodsUpdateParams {
   name?: string;
   /** A line under its name at checkout, up to 160 characters. */
   description?: string;
-  /** For `instructions`: how to pay, in Markdown, up to 300 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in. */
+  /** For `instructions`: how to pay, in Markdown, up to 1000 characters. `{order}`, `{amount}`, `{currency}`, `{email}` and `{store}` are filled in. */
   instructions?: string;
   /** For `redirect`: the https address the buyer is sent to, up to 1000 characters, with the same variables filled in. */
   redirectUrl?: string;
@@ -9823,6 +9823,8 @@ export interface FinanceExportParams {
   tz?: string;
   /** For `statement`: `csv` for a spreadsheet in place of the PDF. */
   format?: "csv";
+  /** `1` for how many rows the file would have, as `{ rows }`, in place of the file, or the refusal it would get. Not counted against the store's reports, and refused with 429 where none are left. `rows` is null for the files that aren't made row by row. */
+  check?: "1";
 }
 
 /** What set a variant's cost takes: `finance.setCost`. */
@@ -11260,6 +11262,8 @@ export interface ExpensesExportParams {
    * Left out, it is "csv".
    */
   format?: "csv" | "pdf";
+  /** For the CSV: `1` for how many rows it would have, as `{ rows }`, in place of the file, or the refusal it would get. */
+  check?: "1";
 }
 
 /** What update an expense takes: `expenses.update`. */
@@ -15519,7 +15523,7 @@ export interface ShoplyResourcesResellerOrders {
   /**
    * **Export reseller orders**
    *
-   * The orders the same filters would list, as a CSV file: Order ID, Reseller, Bought By, Product, Variant, Quantity, Total, Currency, Bought With and Date. No delivered key is in it. Every row the filters match is in the file, however many, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
+   * The orders the same filters would list, as a CSV file: Order ID, Reseller, Bought By, Product, Variant, Quantity, Total, Currency, Bought With and Date. No delivered key is in it. Every row the filters match is in the file. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
    *
    * Needs the `resellers.read` permission (Read Resellers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15552,7 +15556,7 @@ export interface ShoplyResourcesResellerTopUps {
   /**
    * **Export top-ups**
    *
-   * The top-ups the same filters would list, as a CSV file: Top-up ID, Reseller, Paid By, Amount, Currency, Paid With, Status, Opened and Paid. Every row the filters match is in the file, however many, sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429.
+   * The top-ups the same filters would list, as a CSV file: Top-up ID, Reseller, Paid By, Amount, Currency, Paid With, Status, Opened and Paid. Every row the filters match is in the file. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, whatever they are of, whoever asks: after that the answer is 429. It holds at most 1,000,000 rows, and is refused with `422` `export_too_large` past that. A store makes or downloads one file of more than 1,000 rows at a time (`429` `export_running`). A `503` says it can't be made right now: `exports_busy` when too many are being made across Shoply, `export_unavailable` otherwise. Each of those three sends `Retry-After`. A refused file sends none of its rows.
    *
    * Needs the `resellers.read` permission (Read Resellers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -15980,7 +15984,7 @@ export interface ShoplyResourcesFinance {
   /**
    * **Export the books**
    *
-   * One of a period's files: `statement` (the profit and loss as a PDF, or as a CSV with `format=csv`), `countries`, `transactions` or `tax` (each a CSV), or `pack`, a ZIP of all of them with the expenses beside them. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
+   * One of a period's files: `statement` (the profit and loss as a PDF, or as a CSV with `format=csv`), `countries`, `transactions` or `tax` (each a CSV), or `pack`, a ZIP of all of them with the expenses beside them. Each of `transactions` and `pack` holds at most 1,000,000 rows, and is refused with `422` `export_too_large` past that. A store makes or downloads one file of more than 1,000 rows at a time (`429` `export_running`). A `503` says it can't be made right now: `exports_busy` when too many are being made across Shoply, `export_unavailable` otherwise. Each of those three sends `Retry-After`. A refused file sends none of its rows. A store makes at most 20 reports every 10 minutes, counting this one, the other report, their files and the dashboard's Generate Report together: after that the answer is 429. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `finance.read` permission (Read Finance). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
@@ -16106,7 +16110,7 @@ export interface ShoplyResourcesExpenses {
   /**
    * **Export expenses**
    *
-   * The expenses the same filters would list, as a CSV file or as a PDF on the store's letterhead. Refused with `business_details_required` until the store has its business details.
+   * The expenses the same filters would list, as a CSV file or as a PDF on the store's letterhead. The CSV holds at most 1,000,000 rows, and is refused with `422` `export_too_large` past that. A store makes or downloads one file of more than 1,000 rows at a time (`429` `export_running`). A `503` says it can't be made right now: `exports_busy` when too many are being made across Shoply, `export_unavailable` otherwise. Each of those three sends `Retry-After`. A refused file sends none of its rows. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `expenses.read` permission (Read Expenses). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
