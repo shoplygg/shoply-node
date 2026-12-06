@@ -5317,10 +5317,10 @@ export interface SalesCreateParams {
     /** One variant of it. Left out, every variant. */
     variantId?: string;
   }[];
-  /** When it starts, as a date and time. */
-  startsAt: string;
-  /** When it ends, as a date and time. After `startsAt`, and not already past. */
-  endsAt: string;
+  /** When it starts, as a date and time. Left out or empty, it has no start: it runs from when it is switched on. */
+  startsAt?: string;
+  /** When it ends, as a date and time, after `startsAt` and, for a new sale, not already past. Left out or empty, it has no end: it runs until it is switched off. */
+  endsAt?: string;
   /**
    * What coupons do while the sale runs. `rest`: a coupon counts only the items in the cart that are not on sale. `all`: coupons work on sale items too. `none`: no coupon works anywhere in the store.
    *
@@ -5417,10 +5417,10 @@ export interface SalesUpdateParams {
     /** One variant of it. Left out, every variant. */
     variantId?: string;
   }[];
-  /** When it starts, as a date and time. */
-  startsAt: string;
-  /** When it ends, as a date and time. After `startsAt`, and not already past. */
-  endsAt: string;
+  /** When it starts, as a date and time. Left out or empty, it has no start: it runs from when it is switched on. */
+  startsAt?: string;
+  /** When it ends, as a date and time, after `startsAt` and, for a new sale, not already past. Left out or empty, it has no end: it runs until it is switched off. */
+  endsAt?: string;
   /**
    * What coupons do while the sale runs. `rest`: a coupon counts only the items in the cart that are not on sale. `all`: coupons work on sale items too. `none`: no coupon works anywhere in the store.
    *
@@ -6990,6 +6990,8 @@ export type CustomerTagsDeleteResult = unknown[] | Record<string, unknown>;
 export interface CustomersSetTagsParams {
   /** The IDs of the store's tags they wear. */
   tags: string[];
+  /** The customer's `tagsVersion` you last read. Sent, the change is refused with `stale_write` if their own tags have changed since. Left out, it is saved whatever happened in between. */
+  expectedVersion?: string;
 }
 
 /** What set a customer's tags answers: `customers.setTags`. */
@@ -8497,6 +8499,8 @@ export interface ResellersSetBalanceParams {
   amount: number;
   /** Why, up to 500 characters. The reseller reads it. */
   note?: string;
+  /** With `set`, the balance you read before choosing the figure. If it moved since, nothing is set, and the answer is `409` `balance_changed` with `balance` as it is now. Left out, `set` writes over whatever came in meanwhile. */
+  expectedBalance?: number;
 }
 
 /** What change a reseller's balance answers: `resellers.setBalance`. */
@@ -11783,6 +11787,8 @@ export type WebhookDeliveriesResendResult = unknown;
 export interface CustomerLoginParams {
   /** The address the buyer bought with. */
   email: string;
+  /** An id your page or app keeps for this browser or device. The code is then taken only with the same. */
+  device?: string;
 }
 
 /** What send a sign-in code answers: `customer.login`. */
@@ -11798,6 +11804,8 @@ export interface CustomerVerifyParams {
   email: string;
   /** The six digits from the email. */
   code: string;
+  /** The `device` the code was asked for with, where it was. */
+  device?: string;
 }
 
 /** What sign in with the code answers: `customer.verify`. */
@@ -11869,6 +11877,9 @@ export type CustomerShowResult = {
         variantName: unknown;
         text: unknown;
       }[];
+      accessEnded: boolean;
+      accessPaused: unknown;
+      accessHeld: boolean;
     }>;
   };
   supportUrl: string;
@@ -11910,6 +11921,9 @@ export type CustomerOrdersShowResult = {
     addons: unknown[] | Record<string, unknown>;
   }>;
   general: string;
+  accessEnded: boolean;
+  accessPaused: unknown;
+  accessHeld: boolean;
   discord: unknown;
 };
 
@@ -12709,7 +12723,7 @@ export interface ShoplyResourcesStore {
    *
    * What the store's emails say, which alerts it is sent, the coupon for a first order, and whether an order with no review is given one (`autoReviews`). Its Discord webhook is answered only as saved or not. These settings are changed in the dashboard.
    *
-   * Needs the `store.read` permission (Read Store).
+   * Needs the `store.read` permission (Read Store). A key somebody on the store's team made, or an app they connected, also needs their team to have "Change Emails and Alerts" or "Change Order Settings", as the dashboard asks of them: without it, it is refused (`team_permission`).
    *
    * @see https://docs.shoply.gg/api-reference/store/get-email-and-alert-settings
    */
@@ -12901,7 +12915,7 @@ export interface ShoplyResourcesStorefronts {
    *
    * A storefront to keep, work on or hand on: its design, and every file of its code when it has code of its own, as text. `storefront` in the answer is what "Import a storefront" takes.
    *
-   * Needs the `storefronts.read` permission (Read Storefronts). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+   * Needs the `storefronts.read` permission (Read Storefronts). A key somebody on the store's team made, or an app they connected, also needs their team to have "Edit Storefronts", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
    * @see https://docs.shoply.gg/api-reference/storefronts/export-a-storefront
    */
@@ -12941,7 +12955,7 @@ export interface ShoplyResourcesStorefronts {
    *
    * Whether this storefront can be edited as code (`available`), whether it has files of its own yet (`started`), and when it has: every file with its SHA-256 `hash`, what is wrong in the templates (`code.problems`), the count of changes to its files (`code.rev`) and to its design (`version`), which "Publish a storefront's code" takes, and a link to look at the draft on the store's own address for an hour (`preview`: its `url`, with `param` set to `token` in the query string). A file you changed that a later release of the theme changed too has `behind`, the release you edited it on (null on every other file), and the storefront says how many in `storefront.themeChanged`; "Get a file" answers what the release changed in it. A file's text is "Get a file", or every file at once in "Export a storefront".
    *
-   * Needs the `storefronts.read` permission (Read Storefronts).
+   * Needs the `storefronts.read` permission (Read Storefronts). A key somebody on the store's team made, or an app they connected, also needs their team to have "Edit Storefronts", as the dashboard asks of them: without it, it is refused (`team_permission`).
    *
    * @see https://docs.shoply.gg/api-reference/storefront-code/get-a-storefronts-code
    */
@@ -12961,7 +12975,7 @@ export interface ShoplyResourcesStorefronts {
    *
    * One file of the storefront's draft, with its text in `content` and its SHA-256 in `hash`. `file_not_found` for a path it does not have. For a file you changed that a later release of the theme changed too (`behind` is the release you edited it on), `themeChange` has the theme's text on either side of that release: `before`, from the release in `from`, and `now`. Saving the theme's text into the file, or resetting it in the code studio, clears `behind`, as Keep Mine there does.
    *
-   * Needs the `storefronts.read` permission (Read Storefronts).
+   * Needs the `storefronts.read` permission (Read Storefronts). A key somebody on the store's team made, or an app they connected, also needs their team to have "Edit Storefronts", as the dashboard asks of them: without it, it is refused (`team_permission`).
    *
    * @see https://docs.shoply.gg/api-reference/storefront-code/get-a-file
    */
@@ -13705,7 +13719,7 @@ export interface ShoplyResourcesSubscriptions {
   /**
    * **Resume a subscription**
    *
-   * Ends a pause now, whoever paused it. Refused with 409 for one that is not paused. The subscription as `data`, with `meta.history` (what happened to it, newest first) and `meta.orders` (its first order and every renewal).
+   * Ends a pause now, whether the store or the buyer paused it. Refused with 409 (`not_paused`) for one that is not paused, and for one Shoply paused while it has the store offline, which resumes by itself when the store is back. The subscription as `data`, with `meta.history` (what happened to it, newest first) and `meta.orders` (its first order and every renewal).
    *
    * Needs the `subscriptions.write` permission (Change Subscriptions).
    *
@@ -13750,7 +13764,7 @@ export interface ShoplyResourcesOrders {
    *
    * The orders the same filters would list, as a CSV file: a row an order with every field its page shows (when it was paid, the fee, tax, balance and affiliate in it, the currency it was charged in, the billing address), or a row a product line with `rows=lines`. The first thirteen columns are always Order ID, Created, Email, Status, Payment, Currency, Subtotal, Discount, Total, Coupon, Country, Items and Products, in that order. No delivered key is in it. Every order the filters match is in the file, however many: it is sent as it is read, with no length given. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, orders, customers, fraud events, blacklist rules and allowlist entries together, whoever asks: after that the answer is 429.
    *
-   * Needs the `orders.read` permission (Read Orders). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+   * Needs the `orders.read` permission (Read Orders). A key somebody on the store's team made, or an app they connected, also needs their team to have "Export Orders", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
    * @see https://docs.shoply.gg/api-reference/orders/export-orders
    */
@@ -13860,7 +13874,7 @@ export interface ShoplyResourcesOrders {
   /**
    * **Reject a payment to check**
    *
-   * Rejects the payment a buyer says they made with a custom method, and cancels the order. Its coupon's use is handed back, and the buyer is not emailed.
+   * Rejects the payment a buyer says they made with a custom method, and cancels the order. Its coupon's use is handed back, and the buyer is not emailed. An order that is already paid, such as one marked paid while its payment waited, is refused with `422` `payment_not_rejected`.
    *
    * Needs the `orders.fulfil` permission (Deliver Orders).
    *
@@ -13882,7 +13896,7 @@ export interface ShoplyResourcesOrders {
    *
    * Sets the store's own note on the order. The buyer never sees it.
    *
-   * Needs the `orders.write` permission (Change Orders).
+   * Needs the `orders.write` permission (Change Orders). A key somebody on the store's team made, or an app they connected, also needs their team to have "Deliver Orders", as the dashboard asks of them: without it, it is refused (`team_permission`).
    *
    * @see https://docs.shoply.gg/api-reference/orders/write-an-orders-note
    */
@@ -14592,7 +14606,7 @@ export interface ShoplyResourcesSubscribers {
    *
    * The subscribers the same filters would list, as a CSV file. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, every kind together, whoever asks: after that the answer is 429.
    *
-   * Needs the `marketing.read` permission (Read Email Marketing). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+   * Needs the `marketing.read` permission (Read Email Marketing). A key somebody on the store's team made, or an app they connected, also needs their team to have "Export Subscribers", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
    * @see https://docs.shoply.gg/api-reference/email-marketing/export-subscribers
    */
@@ -14708,7 +14722,7 @@ export interface ShoplyResourcesCustomers {
    *
    * The customers the same filters would list, as a CSV file: each one's email, when they were first seen, the orders they paid for and what they spent in the store's currency today, with what they spent in any other in a column of its own, their first and last paid order, their store balance, their affiliate code and balance where they have one, their tags, and whether they are subscribed to the store's news and offers. Every customer the filters match is in the file, however many: it is sent as it is read. Add `check=1` for `{ rows }`, how many it would have, which is not counted. A store exports at most 30 files every 10 minutes, orders, customers, fraud events, blacklist rules and allowlist entries together, whoever asks: after that the answer is 429.
    *
-   * Needs the `customers.read` permission (Read Customers). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
+   * Needs the `customers.read` permission (Read Customers). A key somebody on the store's team made, or an app they connected, also needs their team to have "Export Customers", as the dashboard asks of them: without it, it is refused (`team_permission`). It is one of the heavier reads, and is counted against a smaller budget of its own: 60 a minute for each key.
    *
    * @see https://docs.shoply.gg/api-reference/customers/export-customers
    */
@@ -16527,7 +16541,7 @@ export interface ShoplyCustomerResourcesOrders {
    *
    * One of the buyer's orders, as its page in the customer panel shows it: each line, and once it is completed what it delivered (keys, the answers of a dynamic delivery, files with their download links, instructions). An order of another address answers as one that does not exist.
    *
-   * Keys and files are left out while the store holds them back: an ended or paused subscription's order, or one whose payment is disputed. `productPath` is the product's path on the store's own site. Opening an order is recorded for the store, as on its order page, as a look from the store's own site.
+   * Keys and files are left out while the store holds them back: an ended or paused subscription's order, or one whose payment is disputed. `accessEnded`, `accessPaused` (the day the pause ends) or `accessHeld` says which, and `general` is empty then. `productPath` is the product's path on the store's own site. Opening an order is recorded for the store, as on its order page, as a look from the store's own site.
    *
    * Needs the buyer's token: `Authorization: Bearer shoply_ct_...`, from Sign in with the code.
    *
@@ -16607,6 +16621,8 @@ export interface ShoplyCustomerResourcesAffiliate {
    * **Move commission to store balance**
    *
    * Moves commission from the affiliate balance to the buyer's store balance, to spend at checkout, where the store allows it.
+   *
+   * Send an `Idempotency-Key`, and the same key sent again is answered as the first request was, whatever its `amount`, and moves nothing more. Without one, each request moves the amount.
    *
    * Needs the buyer's token: `Authorization: Bearer shoply_ct_...`, from Sign in with the code.
    *
@@ -16763,9 +16779,13 @@ export interface ShoplyCustomerResources {
   /**
    * **Send a sign-in code**
    *
-   * Emails a six-digit code to the address a buyer typed, for them to type back with Sign in with the code. The code works for 10 minutes, five tries.
+   * Emails a six-digit code to the address a buyer typed, for them to type back with Sign in with the code. The code works for 10 minutes. Asked for with a `device`, it ends after five wrong tries. Asked for without one, it takes five wrong tries from one address, and ends after 50 in all.
    *
-   * The answer is the same for any address, and a code is only mailed to an address that has orders at the store, so this cannot be used to find out who has bought there. One address is sent a code a minute at most, five an hour and ten a day: past that the answer is `code_cooldown` with `resendIn`, the seconds to wait. A store sends 60 codes an hour at most, and past that the answer is `store_busy`. Other stores' codes never count against it.
+   * The answer is the same for any address, and a code is only mailed to an address that has orders at the store, so this cannot be used to find out who has bought there.
+   *
+   * Send `device`, an id your page or app makes once for the buyer's browser or device and keeps, and send the same with Sign in with the code: a code asked for with one is taken only with it, and nobody else asking for codes under the buyer's address ends it or uses up its tries.
+   *
+   * Each `device` is sent a code a minute at most, five an hour and ten a day, and so are all the asks that send none, together. One address is sent 15 an hour and 30 a day, whoever asks. Past either, the answer is `code_cooldown` with `resendIn`, the seconds to wait. A store sends 60 codes an hour at most, and past that the answer is `store_busy`. Other stores' codes never count against it.
    *
    * Call it from the buyer's own device. It is counted for the address that asks, 10 an hour, so a server asking for every buyer would run out at once.
    *
@@ -16781,7 +16801,7 @@ export interface ShoplyCustomerResources {
    *
    * Keep it where only your page or app can read it, never in an address. A buyer holds 20 tokens at a store at most: a 21st ends their oldest.
    *
-   * A wrong code is `code_wrong`, and a code past its 10 minutes or its five tries is `code_expired`. After 20 wrong codes in a day for one address, none is checked for it until the day is over (`code_paused`).
+   * A wrong code is `code_wrong`, and a code past its 10 minutes or its wrong tries is `code_expired`, as is one asked for with a `device` and sent without it or with another. Five wrong tries at a code from one address are refused after with `rate_limited` and `Retry-After`, and the code is left as it is. After 20 wrong codes in a day for one address, none is checked for it until the day is over (`code_paused`).
    *
    * It is counted for the address that asks: 30 in fifteen minutes.
    *
@@ -16795,7 +16815,7 @@ export interface ShoplyCustomerResources {
    *
    * `balance` is null where they hold none. `amount` is all of it and `available` what they can spend now. `holds` is what is on hold of the rest: each order with part of it, how much, and `why`: `coming` (the payment is on its way), `unconfirmed` (nobody can say yet whether it was paid) or `part_paid` (only part of the payment has arrived). It is used when the payment arrives, and released when the payment fails or the order is cancelled.
    *
-   * `downloads.files` and `downloads.instructions` are every paid order's together. `downloads.orders` is the same an order at a time, newest first, as the customer panel shows it: each with what it bought, its own files and its own instructions. The store's `buttons` and `general` notes go with every order.
+   * `downloads.files` and `downloads.instructions` are every paid order's together. `downloads.orders` is the same an order at a time, newest first, as the customer panel shows it: each with what it bought, its own files and its own instructions. The store's `buttons` and `general` notes go with every order but one whose goods are held, which is there with nothing in it: `accessEnded`, `accessPaused` (the day the pause ends) or `accessHeld` says which, as Get an order's do.
    *
    * `affiliate` is null unless the store has an affiliate programme the buyer is in or may join, and `subscriptions` says whether they have ever had one. Keys are not listed here: Get an order has them.
    *
