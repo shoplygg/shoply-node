@@ -981,6 +981,8 @@ export type StorefrontsListResult = Array<{
   live: boolean;
   createdAt: string;
   updatedAt: string;
+  draftVersion: number;
+  filesRev: number;
   code: boolean;
   engine: string;
   codeOnCopy: unknown;
@@ -1017,6 +1019,8 @@ export type StorefrontsCreateResult = Array<{
   live: boolean;
   createdAt: string;
   updatedAt: string;
+  draftVersion: number;
+  filesRev: number;
   code: boolean;
   engine: string;
   codeOnCopy: unknown;
@@ -1154,6 +1158,8 @@ export type StorefrontsRenameResult = Array<{
   live: boolean;
   createdAt: string;
   updatedAt: string;
+  draftVersion: number;
+  filesRev: number;
   code: boolean;
   engine: string;
   codeOnCopy: unknown;
@@ -1176,6 +1182,8 @@ export type StorefrontsDeleteResult = Array<{
   live: boolean;
   createdAt: string;
   updatedAt: string;
+  draftVersion: number;
+  filesRev: number;
   code: boolean;
   engine: string;
   codeOnCopy: unknown;
@@ -1195,6 +1203,10 @@ export interface StorefrontsSetLiveParams {
    * Left out, it is false.
    */
   publish?: boolean;
+  /** With `publish`, the `draftVersion` List storefronts answered for this storefront, sent with `filesRev`. Only what you read is published: a design saved or a file changed since is refused with `409` `storefront_changed`, and nothing is published. Left out with `filesRev`, the storefront is published as it stands. */
+  draftVersion?: number;
+  /** With `publish`, the `filesRev` List storefronts answered for this storefront, sent with `draftVersion`. One sent without the other is refused with `422` `validation_failed`, naming the one left out. */
+  filesRev?: number;
 }
 
 /** What make a storefront live answers: `storefronts.setLive`. */
@@ -1208,6 +1220,8 @@ export type StorefrontsSetLiveResult = Array<{
   live: boolean;
   createdAt: string;
   updatedAt: string;
+  draftVersion: number;
+  filesRev: number;
   code: boolean;
   engine: string;
   codeOnCopy: unknown;
@@ -1231,6 +1245,8 @@ export type StorefrontsCodeResult = {
     live: boolean;
     createdAt: string;
     updatedAt: string;
+    draftVersion: number;
+    filesRev: number;
     code: boolean;
     engine: string;
     codeOnCopy: unknown;
@@ -1247,6 +1263,7 @@ export type StorefrontsCodeResult = {
   version: number;
   code: unknown;
   versions: unknown[] | Record<string, unknown>;
+  kept: unknown;
   preview: unknown;
 };
 
@@ -1262,6 +1279,8 @@ export type StorefrontsCodeStartResult = {
     live: boolean;
     createdAt: string;
     updatedAt: string;
+    draftVersion: number;
+    filesRev: number;
     code: boolean;
     engine: string;
     codeOnCopy: unknown;
@@ -1308,6 +1327,7 @@ export type StorefrontsCodeStartResult = {
     };
   };
   versions: unknown[] | Record<string, unknown>;
+  kept: unknown;
   preview: {
     url: string;
     param: string;
@@ -1501,6 +1521,8 @@ export type StorefrontsCodePublishResult = {
     live: boolean;
     createdAt: string;
     updatedAt: string;
+    draftVersion: number;
+    filesRev: number;
     code: boolean;
     engine: string;
     codeOnCopy: unknown;
@@ -1553,6 +1575,7 @@ export type StorefrontsCodePublishResult = {
     files: number;
     createdAt: string;
   }[];
+  kept: unknown;
   preview: {
     url: string;
     param: string;
@@ -4440,7 +4463,10 @@ export type OrdersShowResult = {
     };
     subscription: unknown;
     unverifiedRoles: unknown[] | Record<string, unknown>;
+    undelivered: boolean;
+    untaken: number;
   };
+  credited: unknown;
   productSlug: string;
   imageUrl: unknown;
   customer: {
@@ -6554,6 +6580,7 @@ export type CustomersListItem = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
 };
 
 /** What create a customer takes: `customers.create`. */
@@ -6659,6 +6686,7 @@ export type CustomersShowResult = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
   balanceHistory: {
     id: string;
     kind: string;
@@ -6715,6 +6743,7 @@ export type CustomersSetBalanceResult = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
   balanceHistory: {
     id: string;
     kind: string;
@@ -6761,6 +6790,7 @@ export type CustomersBlacklistResult = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
   balanceHistory: {
     id: string;
     kind: string;
@@ -6811,6 +6841,7 @@ export type CustomersUnblacklistResult = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
   balanceHistory: {
     id: string;
     kind: string;
@@ -6852,6 +6883,7 @@ export type CustomersTrustResult = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
   balanceHistory: {
     id: string;
     kind: string;
@@ -6887,6 +6919,7 @@ export type CustomersUntrustResult = {
     tone: string;
     automatic: boolean;
   }[];
+  tagsVersion: string;
   balanceHistory: {
     id: string;
     kind: string;
@@ -7987,7 +8020,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "591cc244-1b62-483e-8002-ad61aa7829b2": {
+  "14bd0034-4824-49ab-b190-33ffa7a98021": {
     label: string;
     color: string;
     kind: string;
@@ -9174,6 +9207,7 @@ export type DisputesGetResult = {
     amount: number;
     currency: string;
     dateCreated: string;
+    topUp: boolean;
   };
   can: {
     edit: boolean;
@@ -9258,6 +9292,7 @@ export type DisputesSaveDraftResult = {
     amount: number;
     currency: string;
     dateCreated: string;
+    topUp: boolean;
   };
   can: {
     edit: boolean;
@@ -9348,6 +9383,7 @@ export type DisputesMarkSubmittedResult = {
     amount: number;
     currency: string;
     dateCreated: string;
+    topUp: boolean;
   };
   can: {
     edit: boolean;
@@ -9442,6 +9478,7 @@ export type DisputesAccessResult = {
     amount: number;
     currency: string;
     dateCreated: string;
+    topUp: boolean;
   };
   can: {
     edit: boolean;
@@ -9514,6 +9551,7 @@ export type DisputesBlacklistResult = {
     amount: number;
     currency: string;
     dateCreated: string;
+    topUp: boolean;
   };
   can: {
     edit: boolean;
@@ -9694,6 +9732,7 @@ export type FinanceProfitResult = {
   }[];
   products: {
     id: string;
+    kind: string;
     name: string;
     image: unknown;
     expenses: number;
@@ -11864,8 +11903,10 @@ export type CustomerShowResult = {
       productName: string;
       variantName: string;
       text: string;
+      html: string;
     }[];
     general: string;
+    generalHtml: string;
     orders: Array<{
       id: string;
       dateCreated: string;
@@ -11876,6 +11917,7 @@ export type CustomerShowResult = {
         productName: unknown;
         variantName: unknown;
         text: unknown;
+        html: unknown;
       }[];
       accessEnded: boolean;
       accessPaused: unknown;
@@ -11916,11 +11958,13 @@ export type CustomerOrdersShowResult = {
       state: string;
       message: string;
       instructions: string;
+      instructionsHtml: string;
       files: unknown[] | Record<string, unknown>;
     };
     addons: unknown[] | Record<string, unknown>;
   }>;
   general: string;
+  generalHtml: string;
   accessEnded: boolean;
   accessPaused: unknown;
   accessHeld: boolean;
