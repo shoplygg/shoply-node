@@ -781,6 +781,7 @@ export type AnalyticsReportResult = {
     days: number;
     timezone: string;
     inProgress: boolean;
+    comparedUntil: unknown;
   };
   currencyCode: string;
   totals: {
@@ -8075,7 +8076,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "6f111715-c31b-4113-be3b-7a126aaedb93": {
+  "d74e9b77-bcaf-4710-acc1-bf145287a399": {
     label: string;
     color: string;
     kind: string;
