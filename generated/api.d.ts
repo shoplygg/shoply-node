@@ -618,6 +618,7 @@ export type AnalyticsOverviewResult = {
     days: number;
     timezone: string;
     inProgress: boolean;
+    comparedUntil: unknown;
   };
   currencyCode: string;
   otherCurrencies: unknown[] | Record<string, unknown>;
@@ -886,6 +887,25 @@ export type AnalyticsReportResult = {
     sessions: number;
   };
   affiliates: unknown[] | Record<string, unknown>;
+  sold: {
+    channels: unknown[] | Record<string, unknown>;
+    websites: unknown[] | Record<string, unknown>;
+    campaigns: unknown[] | Record<string, unknown>;
+    affiliates: unknown[] | Record<string, unknown>;
+    noVisit: {
+      orders: number;
+      revenue: number;
+    };
+    all: {
+      sessions: number;
+      orders: number;
+      revenue: number;
+      visitOrders: number;
+      visitRevenue: number;
+      conversionRate: number;
+      change: unknown;
+    };
+  };
   countries: {
     rows: unknown[] | Record<string, unknown>;
     distinct: number;
@@ -9771,6 +9791,8 @@ export type FinanceProfitResult = {
     name: string;
     image: unknown;
     expenses: number;
+    costAmount: unknown;
+    costPercent: unknown;
     variants: {
       id: string;
       label: string;
