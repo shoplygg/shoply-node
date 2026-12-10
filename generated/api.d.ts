@@ -9940,6 +9940,12 @@ export interface FinanceSetCostParams {
    * Left out, it is false.
    */
   applyToPast?: boolean;
+  /**
+   * Whether to give the variant's cost as it is now to every line already sold, replacing the cost each was stamped with: its product's where the variant has none, and none where neither has one. `pastDiffering` in the answer says how many it would change.
+   *
+   * Left out, it is false.
+   */
+  rewritePast?: boolean;
 }
 
 /** What set a variant's cost answers: `finance.setCost`. */
@@ -9949,6 +9955,7 @@ export type FinanceSetCostResult = {
   costPercent: unknown;
   stamped: number;
   past: number;
+  pastDiffering: number;
 };
 
 /** What get payment fee rates answers: `finance.paymentCosts`. */
@@ -14613,7 +14620,7 @@ export interface ShoplyResourcesCartRecovery {
   /**
    * **List carts**
    *
-   * The checkouts buyers left in the period, newest first, 25 a page, each with where it stands. A cart's `id` is its checkout's order ID. `state` is `waiting` (its first email is to come, `note` says when), `not_emailed` (it will not be written to, `note` says why), `first`, `declined` or `second` (the email it last had), `recovered`, `unsubscribed`, or `stopped` (let go with nothing sent). `emailedAt` and `secondEmailAt` are when its emails went, `couponCode` the second email's coupon, `clickedAt` when a browser first opened its button, and `recoveredOrderId` and `recoveredAt` the order that paid: the cart's own, or the checkout its button opened.
+   * The checkouts buyers left in the period, newest first, 25 a page, each with where it stands. A cart's `id` is its checkout's order ID. `state` is `waiting` (its first email is to come, `note` says when), `not_emailed` (it will not be written to, `note` says why), `first`, `declined` or `second` (the email it last had), `recovered` (paid after its buyer came through an email's button), `paid` (paid since its email without the button, so not recovered), `unsubscribed`, or `stopped` (let go with nothing sent). `emailedAt` and `secondEmailAt` are when its emails went, `couponCode` the second email's coupon, `clickedAt` when its buyer first came through its button (a browser opening it, or the checkout it led to loading), and `recoveredOrderId` and `recoveredAt` the order that paid: the cart's own, or the checkout its button opened.
    *
    * Needs the `recovery.read` permission (Read Cart Recovery).
    *
@@ -16114,7 +16121,7 @@ export interface ShoplyResourcesFinance {
   /**
    * **Set a variant's cost**
    *
-   * What one sale of a variant costs the store, as an amount or as a share of what it sold for: what the buyer paid for it, after its sale price and discounts, without tax. Send neither to clear it. The cost is stamped onto each order line when the order is paid, so a later change does not rewrite old months. Refused with `business_details_required` until the store has its business details.
+   * What one sale of a variant costs the store, as an amount or as a share of what it sold for: what the buyer paid for it, after its sale price and discounts, without tax. Send neither to clear it. The cost is stamped onto each order line when the order is paid, so a later change does not rewrite old months unless `rewritePast` is sent. `past` in the answer is how many lines already sold have no cost, and `pastDiffering` how many have another than the variant's cost gives now, or one where it has none. Refused with `business_details_required` until the store has its business details.
    *
    * Needs the `finance.write` permission (Change Finance).
    *
@@ -17285,7 +17292,7 @@ export interface WebhookEventData {
    */
   "cart.email_sent": CartRecoveryCartsItem & Record<string, unknown>;
   /**
-   * A checkout Cart Recovery emailed about was paid, or the checkout its email's button opened was.
+   * A checkout Cart Recovery emailed about was paid after its buyer came through the email's button, or the checkout the button opened was.
    *
    * `data`: The checkout that was left, as [List carts](https://docs.shoply.gg/api-reference/cart-recovery/list-carts) answers it: `state` says which email it last had, and `recoveredOrderId` the order that paid.
    */
@@ -17303,7 +17310,7 @@ export interface WebhookEventData {
    */
   "winback.email_sent": WinBackBuyersItem & Record<string, unknown>;
   /**
-   * A buyer Win-Back emailed placed an order within 14 days of the email, and it was paid.
+   * A buyer Win-Back emailed pressed its button and placed an order within 14 days of the email, and it was paid.
    *
    * `data`: The buyer, as [List Win-Back buyers](https://docs.shoply.gg/api-reference/email-marketing/list-win-back-buyers) answers it: `state` says which email they last had, and `wonOrderId` the order that brought them back.
    */
