@@ -7102,6 +7102,22 @@ export type CustomersTagResult = {
 /** What take a tag off a customer answers: `customers.untag`. */
 export type CustomersUntagResult = unknown[] | Record<string, unknown>;
 
+/** What list affiliates takes: `affiliates.list`. */
+export interface AffiliatesListParams {
+  /**
+   * The period: `today`, `yesterday`, `7d`, `30d`, `this_week`, `last_week`, `this_month`, `last_month`, `this_year`, `custom` with `from` and `to`, or `all`.
+   *
+   * Left out, it is "all".
+   */
+  range?: string;
+  /** With `range` `custom`: the first day, as YYYY-MM-DD. */
+  from?: string;
+  /** With `range` `custom`: the last day, as YYYY-MM-DD. */
+  to?: string;
+  /** The time zone the days are read in, as an IANA name. Left out, UTC. */
+  tz?: string;
+}
+
 /** What list affiliates answers: `affiliates.list`. */
 export type AffiliatesListResult = {
   id: string;
@@ -7295,6 +7311,18 @@ export interface AffiliatesOrdersParams {
   perPage?: number;
   /** Only one affiliate's orders, by the affiliate's ID. */
   affiliate?: string;
+  /**
+   * Only orders placed in this period: `today`, `yesterday`, `7d`, `30d`, `this_week`, `last_week`, `this_month`, `last_month`, `this_year`, `custom` with `from` and `to`, or `all`.
+   *
+   * Left out, it is "all".
+   */
+  range?: string;
+  /** With `range` `custom`: the first day, as YYYY-MM-DD. */
+  from?: string;
+  /** With `range` `custom`: the last day, as YYYY-MM-DD. */
+  to?: string;
+  /** The time zone the days are read in, as an IANA name. Left out, UTC. */
+  tz?: string;
 }
 
 /** A row of what list referred orders lists: `affiliates.orders`. */
@@ -14999,13 +15027,13 @@ export interface ShoplyResourcesAffiliates {
   /**
    * **List affiliates**
    *
-   * Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. A store holds up to 500, so the list is not paged.
+   * Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. A store holds up to 500, so the list is not paged. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
    *
    * Needs the `affiliates.read` permission (Read Affiliates).
    *
    * @see https://docs.shoply.gg/api-reference/affiliates/list-affiliates
    */
-  list(options?: RequestOptions): Promise<AffiliatesListResult>;
+  list(params?: AffiliatesListParams, options?: RequestOptions): Promise<AffiliatesListResult>;
   /**
    * **Create an affiliate**
    *
