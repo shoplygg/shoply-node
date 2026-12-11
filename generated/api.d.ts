@@ -4488,6 +4488,7 @@ export type OrdersShowResult = {
     untaken: number;
   };
   credited: unknown;
+  checkoutUrl: string;
   productSlug: string;
   imageUrl: unknown;
   customer: {
@@ -7145,7 +7146,7 @@ export type AffiliatesListResult = {
 export interface AffiliatesCreateParams {
   /** The customer's email address. */
   customer: string;
-  /** What their link ends in: 2 to 40 letters, digits and dashes. One affiliate a code in a store. */
+  /** What their link ends in: 2 to 40 letters, digits, dashes and underscores, a dash or an underscore never first or last. One affiliate a code in a store. */
   code?: string;
   /** The share of each order they earn, in percent: above 0, up to 90. It is taken on what the buyer paid for the products, after every discount, before fees and tax. */
   commission?: number;
@@ -7184,7 +7185,7 @@ export type AffiliatesCreateResult = {
 
 /** What update an affiliate takes: `affiliates.update`. */
 export interface AffiliatesUpdateParams {
-  /** What their link ends in: 2 to 40 letters, digits and dashes. One affiliate a code in a store. */
+  /** What their link ends in: 2 to 40 letters, digits, dashes and underscores, a dash or an underscore never first or last. One affiliate a code in a store. */
   code?: string;
   /** The share of each order they earn, in percent: above 0, up to 90. It is taken on what the buyer paid for the products, after every discount, before fees and tax. */
   commission?: number;
@@ -8104,7 +8105,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "d74e9b77-bcaf-4710-acc1-bf145287a399": {
+  "5536de23-5618-4318-8f9a-007de6c55c1e": {
     label: string;
     color: string;
     kind: string;
@@ -12171,7 +12172,7 @@ export type CustomerAffiliateJoinResult = {
 
 /** What change the link's code takes: `customer.affiliate.link`. */
 export interface CustomerAffiliateLinkParams {
-  /** What the link ends in: letters, digits and dashes, as long as `limits` on the affiliate page says. One affiliate a code in a store. */
+  /** What the link ends in: letters, digits, dashes and underscores, a dash or an underscore never first or last, as long as `limits` on the affiliate page says. One affiliate a code in a store. */
   code: string;
 }
 
@@ -15027,7 +15028,7 @@ export interface ShoplyResourcesAffiliates {
   /**
    * **List affiliates**
    *
-   * Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. A store holds up to 500, so the list is not paged. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
+   * Every affiliate of the store, each with their link, their rates, what their link has led to, what they have earned and what they are owed. `meta.totals` adds them up, and `meta.programme` is the programme's settings. The list is not paged: every affiliate is in one answer, up to the 10,000 a store may hold. With a `range`, `clicks`, `orders`, `revenue`, `earned`, `paidOut` and `paidAsCredit` are what happened in that period, and `meta.referred` counts the referred orders placed in it; `balance` and `requested` are what is owed now, whatever the period.
    *
    * Needs the `affiliates.read` permission (Read Affiliates).
    *
