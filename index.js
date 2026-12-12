@@ -14,7 +14,7 @@
 
 import { EVENTS, OPERATIONS } from "./generated/operations.js";
 
-export const VERSION = "0.13.8";
+export const VERSION = "0.13.9";
 
 const API = "https://api.shoply.gg/v1";
 

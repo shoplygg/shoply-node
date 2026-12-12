@@ -847,15 +847,33 @@ export type AnalyticsReportResult = {
     retentionDays: number;
   };
   landing: {
-    rows: unknown[] | Record<string, unknown>;
+    rows: {
+      key: string;
+      sessions: number;
+      share: number;
+      bounceRate: number;
+      avgEngagedSeconds: number;
+    }[];
     distinct: number;
   };
   exit: {
-    rows: unknown[] | Record<string, unknown>;
+    rows: {
+      key: string;
+      sessions: number;
+      share: number;
+      bounceRate: number;
+      avgEngagedSeconds: number;
+    }[];
     distinct: number;
   };
   channels: {
-    rows: unknown[] | Record<string, unknown>;
+    rows: {
+      key: string;
+      sessions: number;
+      share: number;
+      bounceRate: number;
+      avgEngagedSeconds: number;
+    }[];
     distinct: number;
   };
   referrers: {
@@ -863,7 +881,13 @@ export type AnalyticsReportResult = {
     distinct: number;
   };
   devices: {
-    rows: unknown[] | Record<string, unknown>;
+    rows: {
+      key: string;
+      sessions: number;
+      share: number;
+      bounceRate: number;
+      avgEngagedSeconds: number;
+    }[];
     distinct: number;
   };
   browsers: {
@@ -889,7 +913,15 @@ export type AnalyticsReportResult = {
   };
   affiliates: unknown[] | Record<string, unknown>;
   sold: {
-    channels: unknown[] | Record<string, unknown>;
+    channels: {
+      sessions: number;
+      key: string;
+      orders: number;
+      revenue: number;
+      previousRevenue: number;
+      conversionRate: number;
+      change: unknown;
+    }[];
     websites: unknown[] | Record<string, unknown>;
     campaigns: unknown[] | Record<string, unknown>;
     affiliates: unknown[] | Record<string, unknown>;
@@ -908,11 +940,29 @@ export type AnalyticsReportResult = {
     };
   };
   countries: {
-    rows: unknown[] | Record<string, unknown>;
+    rows: {
+      key: string;
+      sessions: number;
+      share: number;
+      bounceRate: number;
+      avgEngagedSeconds: number;
+      name: string;
+      latitude: number;
+      longitude: number;
+    }[];
     distinct: number;
   };
   cities: {
-    rows: unknown[] | Record<string, unknown>;
+    rows: {
+      city: string;
+      region: unknown;
+      countryCode: string;
+      country: string;
+      sessions: number;
+      share: number;
+      latitude: number;
+      longitude: number;
+    }[];
   };
 };
 
@@ -940,16 +990,65 @@ export type AnalyticsLiveResult = {
   };
   today: {
     sessions: number;
+    visitors: number;
     views: number;
     orders: number;
     revenue: number;
     from: string;
     timezone: string;
+    change: {
+      revenue: unknown;
+      orders: unknown;
+      visitors: unknown;
+    };
   };
-  visitors: unknown[] | Record<string, unknown>;
+  visitors: {
+    latitude: number;
+    longitude: number;
+    approximate: boolean;
+    id: number;
+    countryCode: string;
+    country: string;
+    city: string;
+    region: unknown;
+    device: string;
+    carted: boolean;
+    views: number;
+    ageSeconds: number;
+    idleSeconds: number;
+    path: string;
+    source: unknown;
+  }[];
   orders: unknown[] | Record<string, unknown>;
+  latest: {
+    latitude: unknown;
+    longitude: unknown;
+    approximate: boolean;
+    id: string;
+    productName: string;
+    itemCount: number;
+    amount: number;
+    currency: string;
+    countryCode: unknown;
+    country: unknown;
+    city: unknown;
+    ageSeconds: number;
+  }[];
+  countries: {
+    countryCode: string;
+    country: string;
+    visitors: number;
+    latitude: number;
+    longitude: number;
+  }[];
   topPages: unknown[] | Record<string, unknown>;
-  topLocations: unknown[] | Record<string, unknown>;
+  topLocations: {
+    countryCode: string;
+    country: string;
+    sessions: number;
+    latitude: number;
+    longitude: number;
+  }[];
 };
 
 /** What get visitors now answers: `analytics.visitorsNow`. */
@@ -8115,7 +8214,7 @@ export interface ResellerProductsBadgesParams {
 
 /** What set a product's status and labels on the panel answers: `resellerProducts.badges`. */
 export type ResellerProductsBadgesResult = {
-  "f021c184-fd6c-4c7e-8a85-18706836c26c": {
+  "a4e4401b-83e5-458f-9859-beb5a02617ec": {
     label: string;
     color: string;
     kind: string;
@@ -12998,7 +13097,7 @@ export interface ShoplyResourcesAnalytics {
   /**
    * **Get the live view**
    *
-   * What is happening on the store now: who is on it and where, the checkouts and orders of the last ten minutes, and the day's running totals.
+   * What is happening on the store now: who is on it and where, the checkouts and orders of the last five minutes, the newest sales, and the day so far by country, with its totals against yesterday by the same time.
    *
    * Needs the `analytics.read` permission (Read Analytics).
    *
@@ -13008,7 +13107,7 @@ export interface ShoplyResourcesAnalytics {
   /**
    * **Get visitors now**
    *
-   * How many visitors are on the store now: one number, counted over the last ten minutes.
+   * How many visitors are on the store now: one number, counted over the last five minutes.
    *
    * Needs the `analytics.read` permission (Read Analytics).
    *
