@@ -2739,7 +2739,7 @@ export interface ProductsCreateParams {
     stockMode?: 1 | 2 | 3;
     /** For `stockMode` 3: how many are left, from 0 to 1,000,000. Each sale takes from it. Left out, the number stays as it is, so a change to something else does not undo what has sold since you read it. A variant new to this way of counting starts at 0. */
     stock?: number;
-    /** Text sent to the buyer with their order, up to 5,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. */
+    /** Text sent to the buyer with their order, up to 20,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. */
     deliveryInstructions?: string;
     /** The https address Shoply asks for the goods when the order is paid. Needed for the `dynamic` method. It cannot point at a private network. */
     dynamicUrl?: string;
@@ -2779,7 +2779,7 @@ export interface ProductsCreateParams {
     /** Its place among the product's variants. Left out, its place in the list sent. */
     sort?: number;
   }>;
-  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 5,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. */
+  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. */
   deliveryInstructions?: string;
   /** The categories it is in. Left out on an update, they stay as they are. */
   categoryIds?: string[];
@@ -3019,7 +3019,7 @@ export interface ProductsUpdateParams {
     stockMode?: 1 | 2 | 3;
     /** For `stockMode` 3: how many are left, from 0 to 1,000,000. Each sale takes from it. Left out, the number stays as it is, so a change to something else does not undo what has sold since you read it. A variant new to this way of counting starts at 0. */
     stock?: number;
-    /** Text sent to the buyer with their order, up to 5,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. */
+    /** Text sent to the buyer with their order, up to 20,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. */
     deliveryInstructions?: string;
     /** The https address Shoply asks for the goods when the order is paid. Needed for the `dynamic` method. It cannot point at a private network. */
     dynamicUrl?: string;
@@ -3059,7 +3059,7 @@ export interface ProductsUpdateParams {
     /** Its place among the product's variants. Left out, its place in the list sent. */
     sort?: number;
   }>;
-  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 5,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. */
+  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. */
   deliveryInstructions?: string;
   /** The categories it is in. Left out on an update, they stay as they are. */
   categoryIds?: string[];
@@ -3222,7 +3222,7 @@ export interface ProductsBulkUpdateParams {
   isBestSeller?: boolean;
   /** A payment method's name, and `block` or `allow`. `block` adds the method to each product's blocked list. `allow` takes it off the product and off every variant of it. */
   paymentMethods?: Record<string, unknown>;
-  /** Instructions for every variant of all of them, up to 5,000 characters, in place of what each has. Empty takes them off. A variant's own instructions are not touched. */
+  /** Instructions for every variant of all of them, up to 20,000 characters, in place of what each has. Empty takes them off. A variant's own instructions are not touched. */
   deliveryInstructions?: string;
   /** A Discord role as `server ID:role ID`, and `give` or `stop`. `give` adds it to what every variant of each product gives. `stop` takes it off the product and off every variant of it. */
   discordRoles?: Record<string, unknown>;
