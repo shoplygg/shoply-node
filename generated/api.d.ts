@@ -2739,7 +2739,7 @@ export interface ProductsCreateParams {
     stockMode?: 1 | 2 | 3;
     /** For `stockMode` 3: how many are left, from 0 to 1,000,000. Each sale takes from it. Left out, the number stays as it is, so a change to something else does not undo what has sold since you read it. A variant new to this way of counting starts at 0. */
     stock?: number;
-    /** Text sent to the buyer with their order, up to 20,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. */
+    /** Text sent to the buyer with their order, up to 20,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. Read and changed with `stock.read` as well: from a key without it, text that isn't empty is refused, and empty or left out keeps what is there. */
     deliveryInstructions?: string;
     /** The https address Shoply asks for the goods when the order is paid. Needed for the `dynamic` method. It cannot point at a private network. */
     dynamicUrl?: string;
@@ -2779,7 +2779,7 @@ export interface ProductsCreateParams {
     /** Its place among the product's variants. Left out, its place in the list sent. */
     sort?: number;
   }>;
-  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. */
+  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. Read and changed with `stock.read` as well: from a key without it, text that isn't empty is refused, and empty or left out keeps what is there. */
   deliveryInstructions?: string;
   /** The categories it is in. Left out on an update, they stay as they are. */
   categoryIds?: string[];
@@ -3019,7 +3019,7 @@ export interface ProductsUpdateParams {
     stockMode?: 1 | 2 | 3;
     /** For `stockMode` 3: how many are left, from 0 to 1,000,000. Each sale takes from it. Left out, the number stays as it is, so a change to something else does not undo what has sold since you read it. A variant new to this way of counting starts at 0. */
     stock?: number;
-    /** Text sent to the buyer with their order, up to 20,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. */
+    /** Text sent to the buyer with their order, up to 20,000 characters. For the `instructions` method. The product's own instructions, if it has some, are sent before it. Read and changed with `stock.read` as well: from a key without it, text that isn't empty is refused, and empty or left out keeps what is there. */
     deliveryInstructions?: string;
     /** The https address Shoply asks for the goods when the order is paid. Needed for the `dynamic` method. It cannot point at a private network. */
     dynamicUrl?: string;
@@ -3059,7 +3059,7 @@ export interface ProductsUpdateParams {
     /** Its place among the product's variants. Left out, its place in the list sent. */
     sort?: number;
   }>;
-  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. */
+  /** Text sent to the buyer with every variant of the product once the order is paid, whatever the variant delivers, up to 20,000 characters. A variant's own instructions are sent after it. Empty is none. Left out on an update, it stays as it is. Read and changed with `stock.read` as well: from a key without it, text that isn't empty is refused, and empty or left out keeps what is there. */
   deliveryInstructions?: string;
   /** The categories it is in. Left out on an update, they stay as they are. */
   categoryIds?: string[];
@@ -3222,7 +3222,7 @@ export interface ProductsBulkUpdateParams {
   isBestSeller?: boolean;
   /** A payment method's name, and `block` or `allow`. `block` adds the method to each product's blocked list. `allow` takes it off the product and off every variant of it. */
   paymentMethods?: Record<string, unknown>;
-  /** Instructions for every variant of all of them, up to 20,000 characters, in place of what each has. Empty takes them off. A variant's own instructions are not touched. */
+  /** Instructions for every variant of all of them, up to 20,000 characters, in place of what each has. Empty takes them off. A variant's own instructions are not touched. Needs `stock.read` as well. */
   deliveryInstructions?: string;
   /** A Discord role as `server ID:role ID`, and `give` or `stop`. `give` adds it to what every variant of each product gives. `stop` takes it off the product and off every variant of it. */
   discordRoles?: Record<string, unknown>;
@@ -4431,6 +4431,8 @@ export type OrdersListItem = {
     lineTotal: number;
     upsellId: unknown;
     addonOf: unknown;
+    replacementGroup: unknown;
+    replacedIn: unknown;
     deliveredKeys: unknown[] | Record<string, unknown>;
     redeliveryCount: number;
     lastRedeliveredAt: unknown;
@@ -4547,6 +4549,8 @@ export type OrdersShowResult = {
     lineTotal: number;
     upsellId: unknown;
     addonOf: unknown;
+    replacementGroup: unknown;
+    replacedIn: unknown;
     deliveredKeys: string[];
     redeliveryCount: number;
     lastRedeliveredAt: unknown;
@@ -4688,6 +4692,19 @@ export type OrdersRefundResult = {
 export interface OrdersRedeliverParams {
   /** The order's lines to act on, by their IDs. Left out, every line it applies to. */
   itemIds?: number[];
+  /** Other products to send in place of the lines in `itemIds`, which are then required. Up to 20. */
+  replace?: {
+    /** The option to send, by its ID. Any of the store's. */
+    variantId: string;
+    /** How many: 1 to 100. */
+    quantity: number;
+  }[];
+  /**
+   * With `replace`: whether the replaced lines' keys are turned off. They are revoked, as a delivery again revokes them.
+   *
+   * Left out, it is true.
+   */
+  keysOff?: boolean;
 }
 
 /** What deliver an order again answers: `orders.redeliver`. */
@@ -13479,7 +13496,7 @@ export interface ShoplyResourcesProducts {
   /**
    * **List products**
    *
-   * The store's products, in the store's own order, each with its variants, pictures, categories and stock counts. A store holds as many as its plan does, up to 1,000: ask for them a page at a time with `page` or `perPage`, and `pages` and `total` say how many there are. With neither, every product, in one answer.
+   * The store's products, in the store's own order, each with its variants, pictures, categories and stock counts. A store holds as many as its plan does, up to 1,000: ask for them a page at a time with `page` or `perPage`, and `pages` and `total` say how many there are. With neither, every product, in one answer. The delivery instructions, the product's and each variant's, are sent only to a key with `stock.read` as well: without it each is empty, and the product says `goodsHidden`.
    *
    * Needs the `products.read` permission (Read Products).
    *
@@ -13501,7 +13518,7 @@ export interface ShoplyResourcesProducts {
   /**
    * **Get a product**
    *
-   * One product, with everything its editor shows.
+   * One product, with everything its editor shows. Its delivery instructions, and each variant's, are sent only to a key with `stock.read` as well: without it each is empty, and the product says `goodsHidden`.
    *
    * Needs the `products.read` permission (Read Products).
    *
@@ -14069,6 +14086,8 @@ export interface ShoplyResourcesOrders {
    *
    * Send an `Idempotency-Key` with this request. The order is marked refunded only once the payment provider has said the money is on its way, or the buyer has been credited.
    *
+   * A refund that adds to the buyer's balance needs the `customers.balance` permission as well: one to `balance`, and any refund of an order their balance paid part of (`refund.fromBalance`), since that part always goes back to it. Without it the answer is 403 `missing_scope`, and nothing is refunded.
+   *
    * A refund does not end a subscription the order started or renews: it carries on and renews as before, unless `cancelSubscription` says to cancel it too. Which subscription that is, while it is running, is `refund.subscription` on the order.
    *
    * Needs the `orders.refund` permission (Refund Orders).
@@ -14081,9 +14100,11 @@ export interface ShoplyResourcesOrders {
    *
    * Gives the buyer fresh license keys for the order's lines and emails them. The keys those lines held before are revoked, not returned to stock, so this costs stock: it is for a key that did not work.
    *
+   * With `replace`, it sends other products in place of the lines named in `itemIds`: each is added to the order as a line of its own at no charge, delivered as that product delivers (keys, files, instructions or your delivery endpoint), and emailed. The order's total stays as it is, and the lines sent are not counted as sold. The lines replaced keep their keys working unless `keysOff` turns them off. Up to 20 products, and up to 100 of each. Refused with `redelivery_failed` (422) and a `shortfall` if any of them cannot be sent in full: then nothing is sent. In the order, a line sent has `replacementGroup`, and a line replaced has `replacedIn`.
+   *
    * It goes to the order's own email address. Sending an order to another address is done in the dashboard.
    *
-   * One order is delivered again at most ten times an hour, whoever asks: after that the answer is 429.
+   * One order is delivered again at most ten times an hour, whoever asks, a replacement included: after that the answer is 429.
    *
    * Refused with `access_held` (409) while the buyer's access to the order is taken back: a dispute on it took its keys and files back, or the subscription it belongs to is paused or has ended.
    *
@@ -15177,7 +15198,7 @@ export interface ShoplyResourcesAffiliates {
   /**
    * **Change an affiliate's balance**
    *
-   * Adds to, takes from or sets what an affiliate is owed. Send an `Idempotency-Key` with this request.
+   * Adds to, takes from or sets what an affiliate is owed. Adding to it and setting it need the `customers.balance` permission as well, since an affiliate may move what they are owed to their balance at the store. Send an `Idempotency-Key` with this request.
    *
    * Needs the `affiliates.payouts` permission (Answer Payouts).
    *
@@ -17209,7 +17230,7 @@ export interface WebhookEventData {
    */
   "order.delivered": OrdersShowResult & Record<string, unknown>;
   /**
-   * An order was delivered again with fresh license keys.
+   * An order was delivered again: fresh license keys, or other products in place of its lines.
    *
    * `data`: The order, as [Get an order](https://docs.shoply.gg/api-reference/orders/get-an-order) answers it, with `payments`, every payment opened for it, and `invoice` where the store raised it as one.
    */
