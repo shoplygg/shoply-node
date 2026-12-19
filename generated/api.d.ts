@@ -392,6 +392,9 @@ export type PaymentMethodsListResult = Array<{
     choices: unknown[] | Record<string, unknown>;
   }>;
   unpaidHours: unknown;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: unknown;
   updatedAt: unknown;
   version: unknown;
 }>;
@@ -468,6 +471,9 @@ export type PaymentMethodsSetBalanceResult = Array<{
     choices: unknown[] | Record<string, unknown>;
   }>;
   unpaidHours: unknown;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: unknown;
   updatedAt: unknown;
   version: unknown;
 }>;
@@ -526,6 +532,9 @@ export type PaymentMethodsSetUnpaidHoursResult = Array<{
     choices: unknown[] | Record<string, unknown>;
   }>;
   unpaidHours: unknown;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
   updatedAt: string;
   version: string;
 }>;
@@ -584,9 +593,25 @@ export type PaymentMethodsSetMethodUnpaidHoursResult = Array<{
     choices: unknown[] | Record<string, unknown>;
   }>;
   unpaidHours: number;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
   updatedAt: string;
   version: string;
 }>;
+
+/** What set a payment method's order limits takes: `paymentMethods.setLimits`. */
+export interface PaymentMethodsSetLimitsParams {
+  /** The smallest order, above 0. Null for none. */
+  minOrder?: number;
+  /** The largest order, at least `minOrder`. Null for none. */
+  maxOrder?: number;
+  /** The method's `limitsVersion` you last read. Sent, the change is refused with `stale_write` if its limits have changed since. Left out, they are saved whatever happened in between. */
+  expectedVersion?: string;
+}
+
+/** What set a payment method's order limits answers: `paymentMethods.setLimits`. */
+export type PaymentMethodsSetLimitsResult = unknown;
 
 /** What get the overview takes: `analytics.overview`. */
 export interface AnalyticsOverviewParams {
@@ -1928,10 +1953,6 @@ export interface RoutingUpdateProcessorParams {
   capMonth?: number;
   /** The most it is given in a UTC day. No more than `capMonth`. */
   capDay?: number;
-  /** The smallest order it is given. */
-  minOrder?: number;
-  /** The largest order it is given. At least `minOrder`. */
-  maxOrder?: number;
   /** The processor's `version` (in `processors`) you last read. Sent, the change is refused with `stale_write` if that processor has changed since. Left out, it is saved whatever happened in between. */
   expectedVersion?: string;
 }
@@ -2467,6 +2488,9 @@ export type CustomMethodsListResult = {
   requiresPicture: boolean;
   enabled: boolean;
   version: string;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
 }[];
 
 /** What create a custom payment method takes: `customMethods.create`. */
@@ -2502,6 +2526,9 @@ export type CustomMethodsCreateResult = {
   requiresPicture: boolean;
   enabled: boolean;
   version: string;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
 };
 
 /** What update a custom payment method takes: `customMethods.update`. */
@@ -2539,6 +2566,9 @@ export type CustomMethodsUpdateResult = {
   requiresPicture: boolean;
   enabled: boolean;
   version: string;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
 }[];
 
 /** What delete a custom payment method answers: `customMethods.delete`. */
@@ -2554,6 +2584,9 @@ export type CustomMethodsDeleteResult = {
   requiresPicture: boolean;
   enabled: boolean;
   version: string;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
 }[];
 
 /** What switch a custom payment method on or off takes: `customMethods.setEnabled`. */
@@ -2575,6 +2608,9 @@ export type CustomMethodsSetEnabledResult = {
   requiresPicture: boolean;
   enabled: boolean;
   version: string;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
 }[];
 
 /** What sort custom payment methods takes: `customMethods.sort`. */
@@ -2596,6 +2632,9 @@ export type CustomMethodsSortResult = {
   requiresPicture: boolean;
   enabled: boolean;
   version: string;
+  minOrder: unknown;
+  maxOrder: unknown;
+  limitsVersion: string;
 }[];
 
 /** What upload a custom payment method's icon answers: `customMethods.uploadIcon`. */
@@ -13032,7 +13071,7 @@ export interface ShoplyResourcesPaymentMethods {
   /**
    * **List payment methods**
    *
-   * Every payment method Shoply supports, and for each whether this store has connected it and switched it on, in the order its checkout offers them. Never a method's credentials. `meta.balance` says whether buyers may pay with their store balance. A method's name here is the name the rest of the API uses for it. `meta.order` is every method the store has connected and every custom payment method it has (paid outside Shoply: "List custom payment methods"), by name or id, in the checkout's one order. Each method's `unpaidHours` is its own time for an unpaid order, or null for the store's, which is `meta.unpaid.hours`; `meta.routing.providers` is the card methods Payment Routing chooses between.
+   * Every payment method Shoply supports, and for each whether this store has connected it and switched it on, in the order its checkout offers them. Never a method's credentials. `meta.balance` says whether buyers may pay with their store balance. A method's name here is the name the rest of the API uses for it. `meta.order` is every method the store has connected and every custom payment method it has (paid outside Shoply: "List custom payment methods"), by name or id, in the checkout's one order. Each method's `unpaidHours` is its own time for an unpaid order, or null for the store's, which is `meta.unpaid.hours`; `meta.routing.providers` is the card methods Payment Routing chooses between. Its `minOrder` and `maxOrder` are the smallest and largest order it takes, in the store's currency, null for none ("Set a payment method's order limits").
    *
    * Needs the `payments.read` permission (Read Payment Methods).
    *
@@ -13089,6 +13128,16 @@ export interface ShoplyResourcesPaymentMethods {
    * @see https://docs.shoply.gg/api-reference/payment-methods/set-a-payment-methods-own-time-for-an-unpaid-order
    */
   setMethodUnpaidHours(provider: string, params: PaymentMethodsSetMethodUnpaidHoursParams, options?: RequestOptions): Promise<PaymentMethodsSetMethodUnpaidHoursResult>;
+  /**
+   * **Set a payment method's order limits**
+   *
+   * The smallest and largest order a payment method takes, connected or custom, in the store's currency. Both are set at once: one left out or null is none. What is held to them is what the method would charge: the order after its coupon, with tax and that method's own fee, less a part the buyer's balance pays. At checkout a method outside them is shown greyed out with its limits, and Pay refuses it. Answers the method's limits and their `limitsVersion`.
+   *
+   * Needs the `payments.write` permission (Change Payment Methods).
+   *
+   * @see https://docs.shoply.gg/api-reference/payment-methods/set-a-payment-methods-order-limits
+   */
+  setLimits(provider: string, params?: PaymentMethodsSetLimitsParams, options?: RequestOptions): Promise<PaymentMethodsSetLimitsResult>;
 }
 
 export interface ShoplyResourcesAnalytics {
@@ -13331,7 +13380,7 @@ export interface ShoplyResourcesRouting {
   /**
    * **Change a processor**
    *
-   * Sets a processor's share and limits, all five at once: one left out is no limit, and a share left out is 0. Caps count every paid order through the method, routed or not, over the UTC month and day. Answers the whole of Payment Routing again, as "Get Payment Routing" does.
+   * Sets a processor's share and caps, all three at once: a cap left out is no cap, and a share left out is 0. Caps count every paid order through the method, routed or not, over the UTC month and day. Its `minOrder` and `maxOrder` are its payment method's own order limits, set with "Set a payment method's order limits", and are not taken here. Answers the whole of Payment Routing again, as "Get Payment Routing" does.
    *
    * Needs the `routing.write` permission (Change Payment Routing).
    *
@@ -13414,7 +13463,7 @@ export interface ShoplyResourcesCustomMethods {
   /**
    * **List custom payment methods**
    *
-   * The store's custom payment methods. Where each stands at checkout among the connected methods is `meta.order` in "List payment methods". `meta.max` is how many a store may have, and `meta.variables` the words its instructions and address may fill in.
+   * The store's custom payment methods. Where each stands at checkout among the connected methods is `meta.order` in "List payment methods". `meta.max` is how many a store may have, and `meta.variables` the words its instructions and address may fill in. A method's `minOrder` and `maxOrder` are the smallest and largest order it takes, null for none ("Set a payment method's order limits").
    *
    * Needs the `payments.read` permission (Read Payment Methods).
    *
